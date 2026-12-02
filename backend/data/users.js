@@ -1,22 +1,33 @@
-import bcrypt from 'bcryptjs'
+import bcrypt from "bcryptjs";
+import dotenv from "dotenv";
+
+dotenv.config();
+
+const seedPassword = process.env.SEED_USER_PASSWORD;
+
+if (!seedPassword) {
+  throw new Error(
+    "SEED_USER_PASSWORD must be set in the root .env file before importing sample data.",
+  );
+}
 
 const users = [
   {
-    name: 'Olowogoke Seun',
-    email: 'seun@example.com',
-    password: bcrypt.hashSync('passcode', 10),
-    isAdmin: true
+    name: "Demo Admin",
+    email: "admin@example.com",
+    password: bcrypt.hashSync(seedPassword, 10),
+    isAdmin: true,
   },
   {
-    name: 'John Doe',
-    email: 'john@example.com',
-    password: bcrypt.hashSync('passcode', 10)
+    name: "Demo User One",
+    email: "user1@example.com",
+    password: bcrypt.hashSync(seedPassword, 10),
   },
   {
-    name: 'Jane Doe',
-    email: 'jane@example.com',
-    password: bcrypt.hashSync('passcode', 10)
-  }
-]
+    name: "Demo User Two",
+    email: "user2@example.com",
+    password: bcrypt.hashSync(seedPassword, 10),
+  },
+];
 
-export default users
+export default users;

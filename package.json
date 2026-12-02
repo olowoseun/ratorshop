@@ -1,7 +1,7 @@
 {
   "name": "proshop",
   "version": "1.0.0",
-  "description": "MERN Shop",
+  "description": "RatorShop is a full-stack e-commerce application. The React frontend provides product browsing and search, a shopping cart, account registration and sign-in, checkout, and order history. The Express backend exposes the API for products, users, orders, and image uploads, with MongoDB for persistence and JWT-based authentication. Admin users can manage products, users, and orders.",
   "main": "index.js",
   "type": "module",
   "scripts": {

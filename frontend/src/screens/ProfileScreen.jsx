@@ -121,7 +121,7 @@ const ProfileScreen = ({ history }) => {
                     : (<i className='fas fa-times' style={{ color: 'red' }}></i>)}
                   </td>
                   <td>{order.isDelivered ? (order.deliveredAt.substring(0, 10))
-                    : (<i className='fas fa-times' st yle={{ color: 'red' }}></i>)}
+                    : (<i className='fas fa-times' style={{ color: 'red' }}></i>)}
                   </td>
                   <td>
                     <LinkContainer to={`/orders/${order._id}`}>

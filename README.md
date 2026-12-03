@@ -23,7 +23,7 @@ PAYPAL_CLIENT_ID=your-paypal-sandbox-client-id
 
 Replace `MONGO_URI` with your MongoDB connection string if you use Atlas. Choose a local value for `SEED_USER_PASSWORD` before importing sample data. Keep the `.env` file in the repository root; it is ignored by Git. `PAYPAL_CLIENT_ID` can be left empty if you are not testing PayPal checkout.
 
-The backend defaults to port `5050`, but the frontend's development proxy is configured for `http://127.0.0.1:5001`. Set `PORT=5001` as above so the two applications can communicate. If you choose another backend port, update the `proxy` value in `frontend/package.json` to match.
+The backend listens on `PORT` (default `5000`). The Vite development server reads the same `PORT` from the root `.env` and proxies `/api` and `/uploads` to it, so no other configuration is needed.
 
 ## Install dependencies
 
@@ -46,7 +46,7 @@ From the repository root:
 npm run dev
 ```
 
-This starts the Express backend with automatic restart on code changes and the React development server. Open [http://localhost:3000](http://localhost:3000). Stop both processes with `Ctrl+C`.
+This starts the Express backend with automatic restart on code changes and the Vite development server. Open [http://localhost:3000](http://localhost:3000). Stop both processes with `Ctrl+C`.
 
 ### Start them in separate terminals
 
@@ -62,7 +62,7 @@ In a second terminal, from the repository root, start the frontend:
 npm run client
 ```
 
-The frontend is available at [http://localhost:3000](http://localhost:3000), and its `/api` requests are proxied to the backend on port `5001`.
+The frontend is available at [http://localhost:3000](http://localhost:3000), and its `/api` requests are proxied to the backend on `PORT` from the root `.env`.
 
 ## Optional: load sample data
 
@@ -93,9 +93,10 @@ Run these from the repository root unless noted otherwise:
 | `npm run dev`                     | Start the backend and frontend together                           |
 | `npm run server`                  | Start only the backend with `nodemon`                             |
 | `npm run client`                  | Start only the frontend                                           |
-| `npm start --prefix frontend`     | Alternative way to start only the frontend                        |
 | `npm run build --prefix frontend` | Build the frontend for production                                 |
 | `npm test`                        | Run the backend API tests (in-memory MongoDB, no `.env` needed)   |
+| `npm run test:e2e`                | Run the browser smoke tests (run `npx playwright install chromium` once first) |
+| `npm run lint --prefix frontend`  | Lint the frontend                                                 |
 | `npm run format`                  | Format files with Prettier                                        |
 | `npm run data:import`             | Replace database users, products, and orders with sample data     |
 | `npm run data:destroy`            | Delete all users, products, and orders in the configured database |
@@ -103,5 +104,5 @@ Run these from the repository root unless noted otherwise:
 ## Troubleshooting
 
 - **MongoDB connection error:** Confirm that MongoDB is running and `MONGO_URI` in the root `.env` file is correct.
-- **Frontend API requests fail:** Confirm the backend is running and that its `PORT` matches the frontend proxy in `frontend/package.json` (default proxy port: `5001`).
+- **Frontend API requests fail:** Confirm the backend is running. The Vite proxy targets `PORT` from the root `.env` (default `5000`); restart the frontend after changing it.
 - **PayPal checkout is unavailable:** Set `PAYPAL_CLIENT_ID` to a valid PayPal sandbox client ID and restart the backend.

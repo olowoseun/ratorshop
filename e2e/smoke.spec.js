@@ -1,0 +1,58 @@
+import { expect, test } from '@playwright/test'
+import { SEED_PASSWORD } from '../playwright.config.js'
+
+async function signIn(page, email) {
+  await page.getByLabel('Email address').fill(email)
+  await page.getByLabel('Password').fill(SEED_PASSWORD)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+}
+
+test('shopper can browse, add to cart and place an order', async ({ page }) => {
+  await page.goto('/')
+  await page.getByText('Airpods Wireless Bluetooth Headphones').first().click()
+  await expect(page).toHaveURL(/\/products\//)
+
+  await page.getByRole('button', { name: 'Add to Cart' }).click()
+  await expect(page.getByRole('heading', { name: 'Cart' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Subtotal \(1\) items/ })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Proceed to checkout' }).click()
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+  await signIn(page, 'user1@example.com')
+
+  await expect(page.getByRole('heading', { name: 'Shipping' })).toBeVisible()
+  await page.getByLabel('Address').fill('1 Main St')
+  await page.getByLabel('City').fill('Lagos')
+  await page.getByLabel('Postal code').fill('100001')
+  await page.getByLabel('Country').fill('Nigeria')
+  await page.getByRole('button', { name: 'Continue' }).click()
+
+  await expect(page.getByRole('heading', { name: 'Payment method' })).toBeVisible()
+  await page.getByRole('button', { name: 'Continue' }).click()
+
+  // 89.99 items + 50.00 shipping + 4.50 tax
+  await expect(page.getByText('$144.49')).toBeVisible()
+  await page.getByRole('button', { name: 'Place order' }).click()
+
+  await expect(page).toHaveURL(/\/orders\/[a-f0-9]{24}$/)
+  await expect(page.getByRole('heading', { name: /^Order [a-f0-9]{24}$/ })).toBeVisible()
+  await expect(page.getByText('Not paid')).toBeVisible()
+})
+
+test('admin can edit a product', async ({ page }) => {
+  await page.goto('/signin')
+  await signIn(page, 'admin@example.com')
+  await expect(page.getByRole('button', { name: 'admin', exact: true })).toBeVisible()
+
+  await page.goto('/admin/products')
+  const row = page.getByRole('row', { name: /iPhone 11 Pro 256GB Memory/ })
+  await row.locator('a, button').filter({ has: page.locator('.fa-edit') }).click()
+
+  await expect(page.getByRole('heading', { name: 'Edit product' })).toBeVisible()
+  await expect(page.getByLabel('Name')).toHaveValue('iPhone 11 Pro 256GB Memory')
+  await page.getByLabel('Name').fill('iPhone 11 Pro (edited)')
+  await page.getByRole('button', { name: 'Update' }).click()
+
+  await expect(page).toHaveURL(/\/admin\/products$/)
+  await expect(page.getByRole('cell', { name: 'iPhone 11 Pro (edited)' })).toBeVisible()
+})

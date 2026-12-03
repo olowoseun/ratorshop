@@ -4,7 +4,7 @@ RatorShop is a full-stack e-commerce application. The React frontend provides pr
 
 ## Requirements
 
-- Node.js **20.19.0 or newer** and npm
+- Node.js **24** (see `.nvmrc`; run `nvm use`) and npm. Node 25 and newer cannot run the current `jsonwebtoken` version.
 - MongoDB running locally, or a MongoDB Atlas connection URI
 - A PayPal client ID to enable PayPal checkout (optional for starting the app)
 
@@ -95,7 +95,8 @@ Run these from the repository root unless noted otherwise:
 | `npm run client`                  | Start only the frontend                                           |
 | `npm start --prefix frontend`     | Alternative way to start only the frontend                        |
 | `npm run build --prefix frontend` | Build the frontend for production                                 |
-| `npm test --prefix frontend`      | Run the frontend test suite                                       |
+| `npm test`                        | Run the backend API tests (in-memory MongoDB, no `.env` needed)   |
+| `npm run format`                  | Format files with Prettier                                        |
 | `npm run data:import`             | Replace database users, products, and orders with sample data     |
 | `npm run data:destroy`            | Delete all users, products, and orders in the configured database |
 

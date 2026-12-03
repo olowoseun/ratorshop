@@ -1,0 +1,6 @@
+node_modules
+frontend/build
+frontend/public
+uploads
+package-lock.json
+coverage

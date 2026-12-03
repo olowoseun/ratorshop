@@ -14,10 +14,12 @@ const PlaceOrderScreen = ({ history }) => {
     return (Math.round(num * 100) /100).toFixed(2)
   }
 
-  cart.itemsPrice = addDecimals(cart.cartItems.reduce((acc, curItem) => acc + curItem.price * curItem.qty, 0))
-  cart.shippingPrice = addDecimals(cart.itemsPrice > 5000 ? 100 : 50)
-  cart.taxPrice = addDecimals(Number((0.05 * cart.itemsPrice).toFixed(2)))
-  cart.totalPrice = (Number(cart.itemsPrice) + Number(cart.shippingPrice) + Number(cart.taxPrice)).toFixed(2)
+  // Derived values: computed locally instead of being written onto Redux state
+  const itemsTotal = cart.cartItems.reduce((acc, curItem) => acc + curItem.price * curItem.qty, 0)
+  const itemsPrice = addDecimals(itemsTotal)
+  const shippingPrice = addDecimals(Number(itemsPrice) > 5000 ? 100 : 50)
+  const taxPrice = addDecimals(Number((0.05 * Number(itemsPrice)).toFixed(2)))
+  const totalPrice = (Number(itemsPrice) + Number(shippingPrice) + Number(taxPrice)).toFixed(2)
 
   const orderCreate = useSelector(state => state.createOrder)
   const { order, success, error } = orderCreate
@@ -34,10 +36,10 @@ const PlaceOrderScreen = ({ history }) => {
       orderItems: cart.cartItems,
       shippingAddress: cart.shippingAddress,
       paymentMethod: cart.paymentMethod,
-      itemsPrice: cart.itemsPrice,
-      shippingPrice: cart.shippingPrice,
-      taxPrice: cart.taxPrice,
-      totalPrice: cart.totalPrice,
+      itemsPrice,
+      shippingPrice,
+      taxPrice,
+      totalPrice,
     }))
   }
 
@@ -96,25 +98,25 @@ const PlaceOrderScreen = ({ history }) => {
               <ListGroup.Item>
                 <Row>
                   <Col>Items</Col>
-                  <Col>${ cart.itemsPrice}</Col>
+                  <Col>${ itemsPrice }</Col>
                 </Row>
               </ListGroup.Item>
               <ListGroup.Item>
                 <Row>
                   <Col>Shipping</Col>
-                  <Col>${ cart.shippingPrice}</Col>
+                  <Col>${ shippingPrice }</Col>
                 </Row>
               </ListGroup.Item>
               <ListGroup.Item>
                 <Row>
                   <Col>Tax</Col>
-                  <Col>${ cart.taxPrice}</Col>
+                  <Col>${ taxPrice }</Col>
                 </Row>
               </ListGroup.Item>
               <ListGroup.Item>
                 <Row>
                   <Col>Total</Col>
-                  <Col>${ cart.totalPrice}</Col>
+                  <Col>${ totalPrice }</Col>
                 </Row>
               </ListGroup.Item>
               <ListGroup.Item>
@@ -124,7 +126,7 @@ const PlaceOrderScreen = ({ history }) => {
                 <Button 
                   type='button' 
                   className='btn-block' 
-                  disabled={cart.cartItems === 0}
+                  disabled={cart.cartItems.length === 0}
                   onClick={placeorderHandler}>
                   Place order
                 </Button>

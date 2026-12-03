@@ -1,6 +1,6 @@
-import mongoose from 'mongoose'
-import dotenv from 'dotenv'
-import colors from 'colors'
+// Load .env before any other module reads process.env
+import 'dotenv/config.js'
+import 'colors'
 
 import users from './data/users.js'
 import products from './data/products.js'
@@ -10,8 +10,6 @@ import Product from './models/product.js'
 import Order from './models/order.js'
 
 import connectDB from './config/db.js'
-
-dotenv.config()
 
 connectDB()
 

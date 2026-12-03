@@ -59,24 +59,29 @@ const orderSchema = new mongoose.Schema({
     update_time: String,
     email_address: String
   },
+  itemsPrice: {
+    type: Number,
+    required: true,
+    default: 0.0
+  },
   taxPrice: {
     type: Number,
-    reequired: true,
+    required: true,
     default: 0.0
   },
   shippingPrice: {
     type: Number,
-    reequired: true,
+    required: true,
     default: 0.0
   },
   totalPrice: {
     type: Number,
-    reequired: true,
+    required: true,
     default: 0.0
   },
   isPaid: {
     type: Boolean,
-    reequired: true,
+    required: true,
     default: false
   },
   paidAt: Date,

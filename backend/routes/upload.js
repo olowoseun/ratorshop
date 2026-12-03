@@ -21,7 +21,7 @@ function checkFileType(file, cb) {
   if(extname && mimeType) {
     return cb(null, true)
   } else {
-    cb('Images only')
+    cb(new Error('Images only'))
   }
 }
 

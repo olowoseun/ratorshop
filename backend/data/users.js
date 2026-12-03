@@ -1,8 +1,4 @@
 import bcrypt from "bcryptjs";
-import dotenv from "dotenv";
-
-dotenv.config();
-
 const seedPassword = process.env.SEED_USER_PASSWORD;
 
 if (!seedPassword) {

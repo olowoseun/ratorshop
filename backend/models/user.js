@@ -26,11 +26,10 @@ userSchema.methods.matchPassword = async function(plainPassword) {
   return await bcrypt.compare(plainPassword, this.password)
 }
 
-userSchema.pre('save', async function(next) {
-  if(!this.isModified('password')) {
-    next()
-  }
-  
+userSchema.pre('save', async function() {
+  // Only hash when the password changed; otherwise the stored hash would be hashed again
+  if(!this.isModified('password')) return
+
   const salt = await bcrypt.genSalt(10)
   this.password = await bcrypt.hash(this.password, salt)
 })

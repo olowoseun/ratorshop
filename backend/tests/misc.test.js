@@ -1,3 +1,5 @@
+import fs from 'node:fs/promises'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { api } from './helpers.js'
 
@@ -11,6 +13,26 @@ describe('misc routes', () => {
       })
     expect(res.status).toBe(500)
     expect(res.body.message).toBe('Images only')
+  })
+
+  it('stores an image upload and returns its path', async () => {
+    // Smallest valid PNG (1x1 transparent pixel)
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+      'base64'
+    )
+    const res = await api()
+      .post('/api/uploads')
+      .attach('image', png, { filename: 'pixel.png', contentType: 'image/png' })
+    expect(res.status).toBe(200)
+    expect(res.text).toMatch(/^uploads[\\/]image-\d+\.png$/)
+
+    const stored = path.resolve(res.text)
+    try {
+      expect((await fs.readFile(stored)).equals(png)).toBe(true)
+    } finally {
+      await fs.rm(stored, { force: true })
+    }
   })
 
   it('returns 404 JSON for unknown API routes', async () => {

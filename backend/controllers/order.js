@@ -61,7 +61,7 @@ const updateOrderToPaid = asyncHandler( async(req, res) => {
         email_address: req.body.payer.email_address
       }
     }
-  }, { new: true })
+  }, { returnDocument: 'after' })
 
   if(!order) {
     res.status(404)
@@ -80,7 +80,7 @@ const updateOrderToDelivered = asyncHandler( async(req, res) => {
       isDelivered: true,
       deliveredAt: Date.now()    
     }
-  }, { new: true })
+  }, { returnDocument: 'after' })
 
   if(!order) {
     res.status(404)

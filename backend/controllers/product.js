@@ -48,7 +48,7 @@ const deleteProduct = asyncHandler( async(req, res) => {
     res.status(404)
     throw new Error('Product not found.')
   } 
-  await product.remove()
+  await product.deleteOne()
   res.json({ message: 'Product removed'})
 })
 
@@ -56,7 +56,7 @@ const deleteProduct = asyncHandler( async(req, res) => {
 // @route POST /api/products
 // @access Private/Admin
 const createProduct = asyncHandler( async(req, res) => {
-  const product = await Product({
+  const product = new Product({
     name: 'Sample name',
     price: 0,
     user: req.user._id,

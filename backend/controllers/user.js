@@ -119,7 +119,7 @@ const deleteUser = asyncHandler( async(req, res) => {
     res.status(404)
     throw new Error('User not found')
   }
-  await user.remove()
+  await user.deleteOne()
   res.json({ message: 'User removed'})
  })
 

@@ -119,6 +119,22 @@ Run these from the repository root unless noted otherwise:
 | `npm run data:import`                 | Replace database users, products, and orders with sample data                  |
 | `npm run data:destroy`                | Delete all users, products, and orders in the configured database              |
 
+## Product list API
+
+`GET /api/products` returns `{ products, page, pages, count }`, 10 products per page. It takes these query parameters, all optional. The shop's home page URL uses the same parameters, so a filtered page can be shared or bookmarked.
+
+| Parameter              | Meaning                                                                                   |
+| ---------------------- | ----------------------------------------------------------------------------------------- |
+| `keyword`              | Name contains this text (case-insensitive)                                                |
+| `category`, `brand`    | Exact match; repeat to allow several (`?brand=Apple&brand=Sony`)                          |
+| `minPrice`, `maxPrice` | Price range, inclusive                                                                    |
+| `rating`               | Average rating at least this (1 to 5)                                                     |
+| `inStock`              | `true` to show only products in stock                                                     |
+| `sort`                 | `newest`, `price_asc`, `price_desc` or `rating`; default is the order products were added |
+| `page`                 | Page number, from 1                                                                       |
+
+An invalid value gets a 400 response whose `message` says what is allowed. `GET /api/products/filters` returns the categories, brands and price range to offer as filters.
+
 ## Checks and CI
 
 The backend and frontend are written in strict TypeScript and linted with typescript-eslint's `strict-type-checked` rules. Both use TypeScript 6.0, the newest version typescript-eslint supports.

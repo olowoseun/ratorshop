@@ -1,0 +1,130 @@
+import { expect, test } from '@playwright/test'
+
+// Uses the sample catalogue (backend/data/products.ts): 12 products in Electronics, Books,
+// Home & Kitchen and Sports. The smoke tests rename the iPhone, so these checks avoid its name.
+
+const productNames = (page) => page.locator('.card .card-title')
+const sidebar = (page) => page.getByRole('complementary', { name: 'Product filters' })
+const filter = (page, label) => sidebar(page).getByLabel(label, { exact: true })
+
+/**
+ * Ticks a filter. The URL update that ticks it runs as a React transition, so click and then
+ * wait, rather than check() (which expects the box to change at once).
+ */
+async function tick(page, label) {
+  await filter(page, label).click()
+  await expect(filter(page, label)).toBeChecked()
+}
+
+test('shopper filters by category and brand, and the URL keeps the filters', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByText('12 products')).toBeVisible()
+
+  await tick(page, 'Home & Kitchen')
+  await expect(page).toHaveURL(/\?category=Home\+%26\+Kitchen$/)
+  await expect(page.getByText('2 products')).toBeVisible()
+  await expect(productNames(page)).toHaveText(['Cast Iron Skillet 26cm', 'Pour-Over Coffee Set'])
+
+  await tick(page, 'Books')
+  await tick(page, 'Harbor Books')
+  await expect(page).toHaveURL(/category=Home\+%26\+Kitchen&category=Books&brand=Harbor\+Books/)
+  await expect(productNames(page)).toHaveText(['Field Guide to Garden Birds'])
+
+  // A reload, or a shared link, shows the same list with the same boxes ticked
+  await page.reload()
+  await expect(productNames(page)).toHaveText(['Field Guide to Garden Birds'])
+  await expect(filter(page, 'Books')).toBeChecked()
+  await expect(filter(page, 'Harbor Books')).toBeChecked()
+
+  // Back undoes the last filter
+  await page.goBack()
+  await expect(productNames(page)).toHaveCount(4)
+  await expect(filter(page, 'Harbor Books')).not.toBeChecked()
+
+  await sidebar(page).getByRole('button', { name: 'Clear all' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByText('12 products')).toBeVisible()
+})
+
+test('shopper filters by price, rating and stock, and sorts', async ({ page }) => {
+  await page.goto('/?category=Books&category=Home+%26+Kitchen&category=Sports')
+  await expect(page.getByText('6 products')).toBeVisible()
+
+  await filter(page, 'Minimum price').fill('20')
+  await filter(page, 'Maximum price').fill('40')
+  await sidebar(page).getByRole('button', { name: 'Apply price' }).click()
+  await expect(page).toHaveURL(/minPrice=20&maxPrice=40/)
+  await expect(productNames(page)).toHaveText([
+    'The Pragmatic Weekend Coder',
+    'Pour-Over Coffee Set',
+    'Non-Slip Yoga Mat 6mm',
+  ])
+
+  await page.getByLabel('Sort by').selectOption({ label: 'Price: low to high' })
+  await expect(page).toHaveURL(/sort=price_asc/)
+  await expect(productNames(page)).toHaveText([
+    'Non-Slip Yoga Mat 6mm',
+    'Pour-Over Coffee Set',
+    'The Pragmatic Weekend Coder',
+  ])
+
+  // Bootstrap draws the switch over a hidden checkbox, so click its label like a shopper would
+  await sidebar(page).getByText('In stock only').click()
+  await expect(filter(page, 'In stock only')).toBeChecked()
+  await expect(productNames(page)).toHaveText([
+    'Non-Slip Yoga Mat 6mm',
+    'The Pragmatic Weekend Coder',
+  ])
+
+  const fourStars = sidebar(page).getByRole('radio', { name: '4 stars and up', exact: true })
+  await fourStars.click()
+  await expect(fourStars).toBeChecked()
+  await expect(productNames(page)).toHaveText(['The Pragmatic Weekend Coder'])
+
+  // A price range the other way round is caught before it reaches the list
+  await filter(page, 'Minimum price').fill('50')
+  await filter(page, 'Maximum price').fill('10')
+  await sidebar(page).getByRole('button', { name: 'Apply price' }).click()
+  await expect(sidebar(page).getByText('must not be more than the maximum')).toBeVisible()
+  await expect(page).toHaveURL(/minPrice=20&maxPrice=40/)
+
+  // Nothing matches: the page says so and offers to clear the filters (keeping the sort)
+  await page.goto('/?category=Sports&minPrice=500')
+  await expect(page.getByText('No products match these filters.')).toBeVisible()
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByText('12 products')).toBeVisible()
+})
+
+test('pagination and search keep the filters; old search links still work', async ({ page }) => {
+  await page.goto('/?sort=price_desc')
+  await expect(productNames(page)).toHaveCount(10)
+  await page.locator('.pagination').getByRole('link', { name: '2' }).click()
+  await expect(page).toHaveURL(/\?sort=price_desc&page=2$/)
+  await expect(productNames(page)).toHaveText([
+    'Non-Slip Yoga Mat 6mm',
+    'Field Guide to Garden Birds',
+  ])
+
+  await page.getByLabel('Search products').fill('coffee')
+  await page.getByRole('button', { name: 'Search' }).click()
+  await expect(page).toHaveURL(/\?keyword=coffee&sort=price_desc$/)
+  await expect(page.getByRole('heading', { name: 'Results for “coffee”' })).toBeVisible()
+  await expect(productNames(page)).toHaveText(['Pour-Over Coffee Set'])
+
+  await page.goto('/search/skillet')
+  await expect(page).toHaveURL(/\/\?keyword=skillet$/)
+  await expect(productNames(page)).toHaveText(['Cast Iron Skillet 26cm'])
+})
+
+test('on a phone the filters open from a button', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const filtersButton = page.getByRole('button', { name: /^Filters/ })
+  await expect(filter(page, 'Books')).toBeHidden()
+
+  await filtersButton.click()
+  await tick(page, 'Books')
+  await expect(productNames(page)).toHaveCount(2)
+  await expect(filtersButton).toHaveText('Filters (1)')
+})

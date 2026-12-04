@@ -59,6 +59,19 @@ describe('users API', () => {
     expect(res.status).toBe(401)
   })
 
+  it('rejects a valid token whose user has been deleted', async () => {
+    const { user, token } = await createUser()
+    await user.deleteOne()
+    const res = await api().get('/api/users/profile').set(auth(token))
+    expect(res.status).toBe(401)
+    expect(res.body.message).toMatch(/no longer exists/)
+  })
+
+  it('rejects a malformed token', async () => {
+    const res = await api().get('/api/users/profile').set(auth('not-a-jwt'))
+    expect(res.status).toBe(401)
+  })
+
   it('restricts admin routes to admins', async () => {
     const { token } = await createUser()
     expect((await api().get('/api/users').set(auth(token))).status).toBe(401)

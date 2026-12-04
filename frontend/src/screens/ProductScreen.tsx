@@ -12,6 +12,7 @@ import Loader from '../components/Loader'
 import Message from '../components/Message'
 import Meta from '../components/Meta'
 import { useAppDispatch, useAppSelector } from '../redux/hooks'
+import { formatPrice } from '../utils/prices'
 
 const ProductScreen = () => {
   const navigate = useNavigate()
@@ -74,7 +75,7 @@ const ProductScreen = () => {
                 <ListGroup.Item>
                   <Rating value={product.rating} text={`${product.numReviews} reviews`} />
                 </ListGroup.Item>
-                <ListGroup.Item>Price: ${product.price}</ListGroup.Item>
+                <ListGroup.Item>Price: ${formatPrice(product.price)}</ListGroup.Item>
                 <ListGroup.Item>Description: {product.description}</ListGroup.Item>
               </ListGroup>
             </Col>
@@ -85,7 +86,7 @@ const ProductScreen = () => {
                     <Row>
                       <Col>Price:</Col>
                       <Col>
-                        <strong>${product.price}</strong>
+                        <strong>${formatPrice(product.price)}</strong>
                       </Col>
                     </Row>
                   </ListGroup.Item>

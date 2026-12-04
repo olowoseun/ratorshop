@@ -5,6 +5,7 @@ import { Row, Col, ListGroup, Image, Form, Button, Card } from 'react-bootstrap'
 import { useAppDispatch, useAppSelector } from '../redux/hooks'
 import { addToCart, removeFromCart } from '../redux/slices/cartSlice'
 import Message from '../components/Message'
+import { formatPrice } from '../utils/prices'
 
 const CartScreen = () => {
   const navigate = useNavigate()
@@ -49,7 +50,7 @@ const CartScreen = () => {
                   <Col md={3}>
                     <Link to={`/products/${item.product}`}>{item.name}</Link>
                   </Col>
-                  <Col md={2}>${item.price}</Col>
+                  <Col md={2}>${formatPrice(item.price)}</Col>
                   <Col md={2}>
                     <Form.Control
                       as="select"

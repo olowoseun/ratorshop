@@ -7,6 +7,8 @@ import type { MessageResponse, ReviewBody, UpdateProductBody } from '../types/ap
 
 type IdParams = { id: string }
 
+const escapeRegex = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
 const PAGE_SIZE = 10
 
 // @desc fetch all products
@@ -17,7 +19,8 @@ const getProducts = asyncHandler(async (req, res) => {
   const page = Number(typeof pageNumber === 'string' ? pageNumber : undefined) || 1
   const keyword = typeof rawKeyword === 'string' && rawKeyword ? rawKeyword : undefined
 
-  const filter = keyword ? { name: { $regex: keyword, $options: 'i' } } : {}
+  // Escape regex metacharacters so the keyword matches literally (and can't build a costly pattern)
+  const filter = keyword ? { name: { $regex: escapeRegex(keyword), $options: 'i' } } : {}
 
   const count = await Product.countDocuments(filter)
   const products = await Product.find(filter)

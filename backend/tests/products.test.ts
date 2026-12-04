@@ -21,6 +21,19 @@ describe('products API', () => {
     expect(res.body.products[0].name).toMatch(/iPhone/)
   })
 
+  it('treats regex characters in the keyword literally', async () => {
+    const { user } = await createUser({ isAdmin: true })
+    await seedProducts(user)
+
+    const dotStar = await api().get('/api/products').query({ keyword: '.*' })
+    expect(dotStar.status).toBe(200)
+    expect(dotStar.body.products).toHaveLength(0)
+
+    const broken = await api().get('/api/products').query({ keyword: '(' })
+    expect(broken.status).toBe(200)
+    expect(broken.body.products).toHaveLength(0)
+  })
+
   it('returns product details and 404 for an unknown id', async () => {
     const { user } = await createUser({ isAdmin: true })
     const [first] = await seedProducts(user)

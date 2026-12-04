@@ -23,7 +23,8 @@ const addOrderItems = asyncHandler<ParamsDictionary, unknown, CreateOrderBody>(a
     totalPrice,
   } = req.body
 
-  if (orderItems && orderItems.length === 0) {
+  // Checked at runtime: a request may leave orderItems out despite the type
+  if (!Array.isArray(orderItems) || orderItems.length === 0) {
     res.status(400)
     throw new Error('No order items.')
   }

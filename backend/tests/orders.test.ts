@@ -44,6 +44,11 @@ describe('orders API', () => {
     const { token } = await createUser()
     const res = await api().post('/api/orders').set(auth(token)).send({ orderItems: [] })
     expect(res.status).toBe(400)
+
+    // Leaving orderItems out used to create an empty order
+    const missing = await api().post('/api/orders').set(auth(token)).send({ totalPrice: 0 })
+    expect(missing.status).toBe(400)
+    expect(missing.body.message).toBe('No order items.')
   })
 
   it('returns order details with the populated user', async () => {

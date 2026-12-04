@@ -14,7 +14,9 @@ export interface OrderPrices {
 }
 
 /** Order totals: shipping is 100 over 5000 and 50 otherwise; tax is 5% of the items. */
-export function computeOrderPrices(items: ReadonlyArray<{ price: number; qty: number }>): OrderPrices {
+export function computeOrderPrices(
+  items: ReadonlyArray<{ price: number; qty: number }>
+): OrderPrices {
   const itemsPrice = roundToCents(items.reduce((acc, item) => acc + item.price * item.qty, 0))
   const shippingPrice = itemsPrice > 5000 ? 100 : 50
   // toFixed then Number, as before, so the tax rounds exactly as it always has

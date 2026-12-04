@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { Row, Col, ListGroup, Image, Form, Button, Card } from 'react-bootstrap'
 
-import { addToCart, removeFromCart } from '../redux/actions/cartActions'
+import { addToCart, removeFromCart } from '../redux/slices/cartSlice'
 import Message from '../components/Message'
 
 const CartScreen = () => {

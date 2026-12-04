@@ -8,7 +8,7 @@ import {
   productUpdateReducer as productUpdate,
   topRatedProductReducer as topRatedProduct 
 } from './productReducers'
-import cart from './cartReducers'
+import cart from '../slices/cartSlice'
 import { 
   userSigninReducer as userSignin, 
   userSignupReducer as userSignup, 

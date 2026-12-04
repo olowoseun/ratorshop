@@ -1,6 +1,6 @@
 import * as types from '../constants/userTypes'
 import * as orderTypes from '../constants/orderTypes'
-import * as cartTypes from '../constants/cartTypes'
+import { cartReset } from '../slices/cartSlice'
 import axios from 'axios'
 
 export const signin = (email, password) => async(dispatch) => {
@@ -31,7 +31,7 @@ export const signout = () => (dispatch) => {
   dispatch({ type: types.USER_DETAILS_RESET})
   dispatch({ type: orderTypes.MY_ORDER_LIST_RESET})
   dispatch({ type: types.USER_LIST_RESET })
-  dispatch({ type: cartTypes.CART_RESET})
+  dispatch(cartReset())
 } 
 
 export const signup = (name, email, password) => async(dispatch) => {

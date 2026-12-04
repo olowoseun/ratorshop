@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { Button, Col, Form } from 'react-bootstrap'
-import { savePaymentMethod } from '../redux/actions/cartActions'
+import { savePaymentMethod } from '../redux/slices/cartSlice'
 import FormContainer from '../components/FormContainer'
 import CheckoutSteps from '../components/CheckoutSteps'
 

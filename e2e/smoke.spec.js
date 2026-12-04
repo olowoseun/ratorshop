@@ -44,7 +44,9 @@ test('admin can edit a product', async ({ page }) => {
   await signIn(page, 'admin@example.com')
   await expect(page.getByRole('button', { name: 'admin', exact: true })).toBeVisible()
 
-  await page.goto('/admin/products')
+  // The admin list is newest first, 10 per page: the iPhone, one of the first sample products,
+  // is on page 2 of 12
+  await page.goto('/admin/products/2')
   const row = page.getByRole('row', { name: /iPhone 11 Pro 256GB Memory/ })
   await row
     .locator('a, button')
@@ -57,6 +59,8 @@ test('admin can edit a product', async ({ page }) => {
   await page.getByRole('button', { name: 'Update' }).click()
 
   await expect(page).toHaveURL(/\/admin\/products$/)
+  // Saving goes back to page 1; editing doesn't change the order (newest created first)
+  await page.goto('/admin/products/2')
   await expect(page.getByRole('cell', { name: 'iPhone 11 Pro (edited)' })).toBeVisible()
 })
 

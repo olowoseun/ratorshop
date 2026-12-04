@@ -48,7 +48,8 @@ const ProductListScreen = () => {
     if (successCreate && createdProduct) {
       navigate(`/admin/products/${createdProduct._id}/edit`)
     } else {
-      void dispatch(loadProducts({ page: Number(pageNumber) }))
+      // Newest first, so a product just created is at the top of page 1
+      void dispatch(loadProducts({ page: Number(pageNumber), sort: 'newest' }))
     }
   }, [dispatch, navigate, userInfo, successDelete, successCreate, createdProduct, pageNumber])
 

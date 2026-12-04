@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { Button, Card, Col, Image, ListGroup, Row } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import axios from 'axios'
-import { PayPalButton } from 'react-paypal-button-v2'
+import { PayPalButtons, PayPalScriptProvider } from '@paypal/react-paypal-js'
 import Message from '../components/Message'
 import Loader from '../components/Loader'
 import { deliverOrder, getOrderDetails, payOrder } from '../redux/actions/orderActions'
@@ -13,7 +13,8 @@ const OrderScreen = ({ history, match }) => {
   const orderId = match.params.id
   const dispatch = useDispatch()
 
-  const [sdkReady, setSdkReady] = useState(false)
+  const [paypalClientId, setPaypalClientId] = useState(null)
+  const [paypalError, setPaypalError] = useState(null)
 
   const orderDetails = useSelector(state => state.orderDetails)
   const { order, loading, error } = orderDetails
@@ -38,33 +39,42 @@ const OrderScreen = ({ history, match }) => {
   useEffect(() => {
     if(!userInfo) return history.push('/signin')
 
-    const addPayPalScript = async () => {
-      const { data: clientId } = await axios.get('/api/config/paypal')
-      const script = document.createElement('script')
-      script.type = 'text/javascript'
-      script.src = `https://www.paypal.com/sdk/js?client-id=${clientId}`
-      script.async = true
-      script.onload = () => {
-        setSdkReady(true)
-      }
-      document.body.appendChild(script)
-    }
-    
     if(!order || successPay || successDeliver) {
       dispatch({ type: ORDER_PAY_RESET})
       dispatch({ type: ORDER_DELIVER_RESET})
       dispatch(getOrderDetails(orderId))
-    } else if(!order.isPaid) {
-      if(!window.paypal) {
-        addPayPalScript()
-      } else {
-        setSdkReady(true)
-      }
     }
   }, [orderId, dispatch, history, successPay, successDeliver, order, userInfo])
 
-  const successPaymentHandler = (paymentResult) => {
-    console.log(paymentResult)
+  // The PayPal client id is only needed to pay, so fetch it once an unpaid order is shown
+  const needsPayPal = Boolean(order && !order.isPaid)
+  useEffect(() => {
+    if (!needsPayPal || paypalClientId) return
+    let cancelled = false
+    axios
+      .get('/api/config/paypal')
+      .then(({ data }) => {
+        if (!cancelled) setPaypalClientId(data)
+      })
+      .catch(() => {
+        if (!cancelled) setPaypalError('PayPal is unavailable right now. Please try again later.')
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [needsPayPal, paypalClientId])
+
+  const createPayPalOrder = (data, actions) =>
+    actions.order.create({
+      intent: 'CAPTURE',
+      purchase_units: [
+        { amount: { currency_code: 'USD', value: Number(order.totalPrice).toFixed(2) } },
+      ],
+    })
+
+  // The capture result has the fields the API stores: id, status, update_time, payer.email_address
+  const approvePayPalOrder = async (data, actions) => {
+    const paymentResult = await actions.order.capture()
     dispatch(payOrder(orderId, paymentResult))
   }
 
@@ -158,8 +168,17 @@ const OrderScreen = ({ history, match }) => {
              {!order.isPaid && (
                <ListGroup.Item>
                  {loadingPay && <Loader /> }
-                 {!sdkReady ? <Loader /> : (
-                   <PayPalButton amount={order.totalPrice} onSuccess={successPaymentHandler}/>
+                 {paypalError ? (
+                   <Message variant='danger'>{paypalError}</Message>
+                 ) : !paypalClientId ? (
+                   <Loader />
+                 ) : (
+                   <PayPalScriptProvider options={{ clientId: paypalClientId, currency: 'USD' }}>
+                     <PayPalButtons
+                       createOrder={createPayPalOrder}
+                       onApprove={approvePayPalOrder}
+                     />
+                   </PayPalScriptProvider>
                  )}
                </ListGroup.Item>
              )}

@@ -1,15 +1,35 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { api } from './helpers.js'
+import { api, auth, createUser } from './helpers.js'
 
 describe('misc routes', () => {
-  it('rejects non-image uploads with an error message', async () => {
-    const res = await api().post('/api/uploads').attach('image', Buffer.from('not an image'), {
-      filename: 'notes.txt',
-      contentType: 'text/plain',
-    })
-    expect(res.status).toBe(500)
+  it('requires a signed-in admin to upload', async () => {
+    const png = Buffer.from('not checked')
+    const anonymous = await api()
+      .post('/api/uploads')
+      .attach('image', png, { filename: 'a.png', contentType: 'image/png' })
+    expect(anonymous.status).toBe(401)
+
+    const { token } = await createUser()
+    const shopper = await api()
+      .post('/api/uploads')
+      .set(auth(token))
+      .attach('image', png, { filename: 'a.png', contentType: 'image/png' })
+    expect(shopper.status).toBe(401)
+    expect(shopper.body.message).toBe('Not authorised as an admin')
+  })
+
+  it('rejects non-image uploads with a 400 and an error message', async () => {
+    const { token } = await createUser({ isAdmin: true })
+    const res = await api()
+      .post('/api/uploads')
+      .set(auth(token))
+      .attach('image', Buffer.from('not an image'), {
+        filename: 'notes.txt',
+        contentType: 'text/plain',
+      })
+    expect(res.status).toBe(400)
     expect(res.body.message).toBe('Images only')
   })
 
@@ -19,8 +39,10 @@ describe('misc routes', () => {
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
       'base64'
     )
+    const { token } = await createUser({ isAdmin: true })
     const res = await api()
       .post('/api/uploads')
+      .set(auth(token))
       .attach('image', png, { filename: 'pixel.png', contentType: 'image/png' })
     expect(res.status).toBe(200)
     expect(res.text).toMatch(/^uploads[\\/]image-\d+\.png$/)
@@ -34,7 +56,8 @@ describe('misc routes', () => {
   })
 
   it('responds 400 when no image is attached', async () => {
-    const res = await api().post('/api/uploads')
+    const { token } = await createUser({ isAdmin: true })
+    const res = await api().post('/api/uploads').set(auth(token))
     expect(res.status).toBe(400)
     expect(res.body.message).toBe('No image uploaded')
   })

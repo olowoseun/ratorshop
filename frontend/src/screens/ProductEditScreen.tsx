@@ -29,6 +29,8 @@ const ProductEditScreen = () => {
   const productDetails = useAppSelector((state) => state.productDetails)
   const { loading, error, product } = productDetails
 
+  const { userInfo } = useAppSelector((state) => state.userSignin)
+
   const productUpdate = useAppSelector((state) => state.productUpdate)
   const { loading: loadingUpdate, error: errorUpdate, success: successUpdate } = productUpdate
 
@@ -77,9 +79,11 @@ const ProductEditScreen = () => {
     setUploading(true)
 
     try {
+      // Uploading requires a signed-in admin
       const config = {
         headers: {
           'Content-Type': 'multipart/form-data',
+          Authorization: `Bearer ${userInfo?.token ?? ''}`,
         },
       }
 

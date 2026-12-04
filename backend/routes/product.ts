@@ -6,6 +6,7 @@ import {
   deleteProduct,
   getProducts,
   getProductById,
+  getProductFilters,
   getTopProducts,
   updateProduct,
 } from '../controllers/product.js'
@@ -16,6 +17,7 @@ const router = express.Router()
 router.route('/').get(getProducts).post(requireAuth, isAdmin, createProduct)
 router.route('/:id/reviews').post(requireAuth, createProductReview)
 router.get('/top', getTopProducts)
+router.get('/filters', getProductFilters)
 router
   .route('/:id')
   .get(getProductById)

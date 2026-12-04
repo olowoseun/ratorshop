@@ -1,5 +1,41 @@
 import { describe, expect, it } from 'vitest'
+import type { Types } from 'mongoose'
+
+import Product from '../models/product.js'
 import { api, auth, createUser, seedProducts } from './helpers.js'
+
+/** A small catalogue with known categories, brands, prices, ratings and stock */
+async function seedCatalogue(owner: { _id: Types.ObjectId }) {
+  const item = (
+    name: string,
+    category: string,
+    brand: string,
+    price: number,
+    rating: number,
+    countInStock: number
+  ) => ({
+    name,
+    category,
+    brand,
+    price,
+    rating,
+    countInStock,
+    user: owner._id,
+    image: '/images/sample.jpg',
+    description: name,
+  })
+  // Inserted one at a time so createdAt follows this order
+  const items = [
+    item('Pro Headphones', 'Electronics', 'Sony', 199, 4.5, 3),
+    item('Basic Mouse', 'Electronics', 'Logitech', 19, 3, 0),
+    item('Cookbook', 'Books', 'Penguin', 25, 4, 8),
+    item('Novel', 'Books', 'Penguin', 12, 5, 2),
+    item('Yoga Mat', 'Sports', 'Nike', 40, 3.5, 6),
+  ]
+  for (const product of items) await Product.create(product)
+}
+
+const names = (body: { products: { name: string }[] }) => body.products.map((p) => p.name)
 
 describe('products API', () => {
   it('lists products with pagination', async () => {
@@ -104,5 +140,126 @@ describe('products API', () => {
     const res = await api().get(`/api/products/${product._id.toString()}`)
     expect(res.body.numReviews).toBe(1)
     expect(res.body.rating).toBe(4)
+  })
+
+  describe('filters and sorting', () => {
+    const list = async (query: Record<string, string | string[]>) => {
+      const res = await api().get('/api/products').query(query)
+      expect(res.status).toBe(200)
+      return res.body as { products: { name: string }[]; count: number; pages: number }
+    }
+
+    it('filters by one or more categories and brands', async () => {
+      await seedCatalogue((await createUser({ isAdmin: true })).user)
+      expect(names(await list({ category: 'Books' }))).toEqual(['Cookbook', 'Novel'])
+      expect(names(await list({ category: ['Books', 'Sports'] }))).toEqual([
+        'Cookbook',
+        'Novel',
+        'Yoga Mat',
+      ])
+      expect(names(await list({ brand: ['Sony', 'Nike'] }))).toEqual(['Pro Headphones', 'Yoga Mat'])
+      expect(names(await list({ category: 'Books', brand: 'Sony' }))).toEqual([])
+    })
+
+    it('filters by price range, rating and stock', async () => {
+      await seedCatalogue((await createUser({ isAdmin: true })).user)
+      expect(names(await list({ minPrice: '20', maxPrice: '40' }))).toEqual([
+        'Cookbook',
+        'Yoga Mat',
+      ])
+      expect(names(await list({ maxPrice: '19' }))).toEqual(['Basic Mouse', 'Novel'])
+      expect(names(await list({ rating: '4.5' }))).toEqual(['Pro Headphones', 'Novel'])
+      expect(names(await list({ inStock: 'true', category: 'Electronics' }))).toEqual([
+        'Pro Headphones',
+      ])
+    })
+
+    it('combines filters with the keyword', async () => {
+      await seedCatalogue((await createUser({ isAdmin: true })).user)
+      expect(names(await list({ keyword: 'o', category: 'Books', maxPrice: '20' }))).toEqual([
+        'Novel',
+      ])
+    })
+
+    it('sorts by price, rating and newest, and keeps insertion order by default', async () => {
+      await seedCatalogue((await createUser({ isAdmin: true })).user)
+      expect(names(await list({}))).toEqual([
+        'Pro Headphones',
+        'Basic Mouse',
+        'Cookbook',
+        'Novel',
+        'Yoga Mat',
+      ])
+      expect(names(await list({ sort: 'price_asc' }))).toEqual([
+        'Novel',
+        'Basic Mouse',
+        'Cookbook',
+        'Yoga Mat',
+        'Pro Headphones',
+      ])
+      expect(names(await list({ sort: 'price_desc' }))[0]).toBe('Pro Headphones')
+      expect(names(await list({ sort: 'rating' }))).toEqual([
+        'Novel',
+        'Pro Headphones',
+        'Cookbook',
+        'Yoga Mat',
+        'Basic Mouse',
+      ])
+      expect(names(await list({ sort: 'newest' }))).toEqual([
+        'Yoga Mat',
+        'Novel',
+        'Cookbook',
+        'Basic Mouse',
+        'Pro Headphones',
+      ])
+    })
+
+    it('counts and paginates the filtered products, not all of them', async () => {
+      const { user } = await createUser({ isAdmin: true })
+      await seedCatalogue(user)
+      await Product.insertMany(
+        Array.from({ length: 11 }, (_, i) => ({
+          name: `Paperback ${String(i + 1).padStart(2, '0')}`,
+          category: 'Books',
+          brand: 'Penguin',
+          price: 5,
+          user: user._id,
+          image: '/images/sample.jpg',
+          description: 'A book',
+        }))
+      )
+      const first = await list({ category: 'Books' })
+      expect(first.count).toBe(13)
+      expect(first.pages).toBe(2)
+      expect(first.products).toHaveLength(10)
+      const second = await list({ category: 'Books', page: '2' })
+      expect(second.products).toHaveLength(3)
+      // Every product appears exactly once across the two pages
+      expect(new Set([...names(first), ...names(second)]).size).toBe(13)
+    })
+
+    it('answers 400 with a clear message for invalid parameters', async () => {
+      const res = await api().get('/api/products').query({ minPrice: '50', maxPrice: '10' })
+      expect(res.status).toBe(400)
+      expect(res.body.message).toBe('minPrice must not be more than maxPrice')
+
+      const injected = await api().get('/api/products?brand[$ne]=x')
+      expect(injected.status).toBe(400)
+      expect(injected.body.message).toBe('brand must be text')
+    })
+
+    it('lists the categories, brands and price range to filter by', async () => {
+      const empty = await api().get('/api/products/filters')
+      expect(empty.body).toEqual({ categories: [], brands: [], price: { min: 0, max: 0 } })
+
+      await seedCatalogue((await createUser({ isAdmin: true })).user)
+      const res = await api().get('/api/products/filters')
+      expect(res.status).toBe(200)
+      expect(res.body).toEqual({
+        categories: ['Books', 'Electronics', 'Sports'],
+        brands: ['Logitech', 'Nike', 'Penguin', 'Sony'],
+        price: { min: 12, max: 199 },
+      })
+    })
   })
 })

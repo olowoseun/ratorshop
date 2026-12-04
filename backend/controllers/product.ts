@@ -2,30 +2,55 @@ import asyncHandler from 'express-async-handler'
 
 import { getAuthUser } from '../middleware/auth.js'
 import Product, { type IReview } from '../models/product.js'
-import type { MessageResponse, ReviewBody, UpdateProductBody } from '../types/api.js'
+import type {
+  MessageResponse,
+  ProductFilterOptions,
+  ProductListResponse,
+  ReviewBody,
+  UpdateProductBody,
+} from '../types/api.js'
+import { PAGE_SIZE, parseProductQuery } from '../utils/productQuery.js'
 
 type IdParams = { id: string }
 
-const escapeRegex = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-
-const PAGE_SIZE = 10
-
-// @desc fetch all products
+// @desc fetch products, filtered, sorted and paginated (see ProductListQuery)
 // @route GET /api/products
 // @access public
 const getProducts = asyncHandler(async (req, res) => {
-  const { keyword: rawKeyword, pageNumber } = req.query
-  const page = Number(typeof pageNumber === 'string' ? pageNumber : undefined) || 1
-  const keyword = typeof rawKeyword === 'string' && rawKeyword ? rawKeyword : undefined
+  const { filter, sort, page } = parseProductQuery(req.query)
 
-  // Escape regex metacharacters so the keyword matches literally (and can't build a costly pattern)
-  const filter = keyword ? { name: { $regex: escapeRegex(keyword), $options: 'i' } } : {}
+  const [count, products] = await Promise.all([
+    Product.countDocuments(filter),
+    Product.find(filter)
+      .sort(sort)
+      .limit(PAGE_SIZE)
+      .skip(PAGE_SIZE * (page - 1)),
+  ])
+  const body: Omit<ProductListResponse, 'products'> = {
+    page,
+    pages: Math.ceil(count / PAGE_SIZE),
+    count,
+  }
+  res.json({ products, ...body })
+})
 
-  const count = await Product.countDocuments(filter)
-  const products = await Product.find(filter)
-    .limit(PAGE_SIZE)
-    .skip(PAGE_SIZE * (page - 1))
-  res.json({ products, page, pages: Math.ceil(count / PAGE_SIZE) })
+// @desc the categories, brands and price range the product filters can offer
+// @route GET /api/products/filters
+// @access public
+const getProductFilters = asyncHandler<IdParams, ProductFilterOptions>(async (req, res) => {
+  const [categories, brands, [bounds]] = await Promise.all([
+    Product.distinct('category'),
+    Product.distinct('brand'),
+    Product.aggregate<{ min: number; max: number }>([
+      { $group: { _id: null, min: { $min: '$price' }, max: { $max: '$price' } } },
+    ]),
+  ])
+  const byName = (a: string, b: string) => a.localeCompare(b)
+  res.json({
+    categories: categories.sort(byName),
+    brands: brands.sort(byName),
+    price: { min: bounds?.min ?? 0, max: bounds?.max ?? 0 },
+  })
 })
 
 // @desc fetch single product by id
@@ -150,6 +175,7 @@ export {
   deleteProduct,
   getProducts,
   getProductById,
+  getProductFilters,
   getTopProducts,
   updateProduct,
 }

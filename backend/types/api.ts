@@ -71,11 +71,39 @@ export interface ProductListResponse {
   products: ProductDTO[]
   page: number
   pages: number
+  /** Products matching the query, across all pages */
+  count: number
 }
 
+/** Sort orders for the product list. Without one, products come in the order they were added. */
+export type ProductSort = 'newest' | 'price_asc' | 'price_desc' | 'rating'
+
+/**
+ * GET /api/products query parameters. The shop's home page URL uses the same names, so a page
+ * URL's query string is also its API query.
+ */
 export interface ProductListQuery {
+  /** Name contains, case-insensitive */
   keyword?: string
-  pageNumber?: string
+  /** Any of these categories (repeat the parameter: ?category=A&category=B) */
+  category?: string[]
+  /** Any of these brands (repeat the parameter) */
+  brand?: string[]
+  minPrice?: number
+  maxPrice?: number
+  /** Average rating at least this (1 to 5) */
+  rating?: number
+  /** Only products with stock */
+  inStock?: boolean
+  sort?: ProductSort
+  page?: number
+}
+
+/** GET /api/products/filters: the values the shop's filters can offer */
+export interface ProductFilterOptions {
+  categories: string[]
+  brands: string[]
+  price: { min: number; max: number }
 }
 
 export interface UpdateProductBody {

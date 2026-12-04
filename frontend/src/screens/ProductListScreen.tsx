@@ -48,7 +48,7 @@ const ProductListScreen = () => {
     if (successCreate && createdProduct) {
       navigate(`/admin/products/${createdProduct._id}/edit`)
     } else {
-      void dispatch(loadProducts({ pageNumber }))
+      void dispatch(loadProducts({ page: Number(pageNumber) }))
     }
   }, [dispatch, navigate, userInfo, successDelete, successCreate, createdProduct, pageNumber])
 

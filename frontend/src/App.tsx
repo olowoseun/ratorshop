@@ -1,5 +1,5 @@
 import React from 'react'
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom'
+import { BrowserRouter as Router, Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { Container } from 'react-bootstrap'
 import Header from './components/Header'
 import Footer from './components/Footer'
@@ -18,6 +18,14 @@ import UserEditScreen from './screens/UserEditScreen'
 import ProductListScreen from './screens/ProductListScreen'
 import ProductEditScreen from './screens/ProductEditScreen'
 import OrderListScreen from './screens/OrderListScreen'
+import { toSearchParams } from './utils/productFilters'
+
+/** The home page's old path URLs (/search/:keyword/page/:pageNumber), kept for old links */
+const LegacySearchRedirect = () => {
+  const { keyword, pageNumber } = useParams()
+  const query = toSearchParams({ keyword, page: pageNumber ? Number(pageNumber) : undefined })
+  return <Navigate replace to={`/?${query.toString()}`} />
+}
 
 const App = () => {
   return (
@@ -41,9 +49,9 @@ const App = () => {
             <Route path="/admin/products" element={<ProductListScreen />} />
             <Route path="/admin/products/:pageNumber" element={<ProductListScreen />} />
             <Route path="/admin/orders" element={<OrderListScreen />} />
-            <Route path="/search/:keyword" element={<HomeScreen />} />
-            <Route path="/page/:pageNumber" element={<HomeScreen />} />
-            <Route path="/search/:keyword/page/:pageNumber" element={<HomeScreen />} />
+            <Route path="/search/:keyword" element={<LegacySearchRedirect />} />
+            <Route path="/page/:pageNumber" element={<LegacySearchRedirect />} />
+            <Route path="/search/:keyword/page/:pageNumber" element={<LegacySearchRedirect />} />
             <Route path="/" element={<HomeScreen />} />
           </Routes>
         </Container>

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react'
 import { Col, Row } from 'react-bootstrap'
-import { Link, useParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import Product from '../components/Product'
 import { useAppDispatch, useAppSelector } from '../redux/hooks'
 import { loadProducts } from '../redux/slices/productSlices'
@@ -9,18 +9,24 @@ import Message from '../components/Message'
 import Paginate from '../components/Paginate'
 import ProductCarousel from '../components/ProductCarousel'
 import Meta from '../components/Meta'
+import { toSearchParams } from '../utils/productFilters'
+import { useProductFilters } from '../utils/useProductFilters'
 
 const HomeScreen = () => {
-  const { keyword, pageNumber = 1 } = useParams()
+  const { filters } = useProductFilters()
+  const { keyword } = filters
 
   const dispatch = useAppDispatch()
 
   const productList = useAppSelector((state) => state.productList)
   const { loading, error, products = [], pages, page } = productList
 
+  // Refetch when the query changes, not each time the URL object is rebuilt
+  const queryKey = toSearchParams(filters).toString()
   useEffect(() => {
-    void dispatch(loadProducts({ keyword, pageNumber }))
-  }, [dispatch, keyword, pageNumber])
+    void dispatch(loadProducts(filters))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- queryKey stands for filters
+  }, [dispatch, queryKey])
 
   return (
     <>
@@ -46,7 +52,7 @@ const HomeScreen = () => {
               </Col>
             ))}
           </Row>
-          <Paginate pages={pages} page={page} keyword={keyword ? keyword : ''} />
+          <Paginate pages={pages} page={page} />
         </>
       )}
     </>

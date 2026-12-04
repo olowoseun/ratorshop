@@ -4,25 +4,28 @@ import axios from 'axios'
 
 import type {
   ProductDTO,
+  ProductFilterOptions,
+  ProductListQuery,
   ProductListResponse,
   RequestStatus,
   ReviewBody,
   UpdateProductBody,
 } from '../../types'
+import { toSearchParams } from '../../utils/productFilters'
 import { apiThunk, authConfig, failed } from '../apiHelpers'
 
 // ---------- Thunks ----------
 
-export const loadProducts = apiThunk<
-  ProductListResponse,
-  { keyword?: string; pageNumber?: string | number }
->('productList/load', async ({ keyword = '', pageNumber = '' }) => {
-  return (
-    await axios.get<ProductListResponse>(
-      `/api/products?keyword=${encodeURIComponent(keyword)}&pageNumber=${pageNumber}`
-    )
-  ).data
-})
+export const loadProducts = apiThunk<ProductListResponse, ProductListQuery>(
+  'productList/load',
+  async (query) =>
+    (await axios.get<ProductListResponse>(`/api/products?${toSearchParams(query).toString()}`)).data
+)
+
+export const loadFilterOptions = apiThunk<ProductFilterOptions>(
+  'productFilterOptions/load',
+  async () => (await axios.get<ProductFilterOptions>('/api/products/filters')).data
+)
 
 export const loadTopRatedProducts = apiThunk<ProductDTO[]>(
   'topRatedProduct/load',
@@ -76,6 +79,7 @@ export interface ProductListState extends RequestStatus {
   products?: ProductDTO[]
   pages?: number
   page?: number
+  count?: number
 }
 
 const productListSlice = createSlice({
@@ -90,6 +94,7 @@ const productListSlice = createSlice({
         products: payload.products,
         pages: payload.pages,
         page: payload.page,
+        count: payload.count,
       }))
       .addCase(loadProducts.rejected, failed)
   },
@@ -204,6 +209,26 @@ const topRatedProductSlice = createSlice({
   },
 })
 
+export interface ProductFilterOptionsState extends RequestStatus {
+  options?: ProductFilterOptions
+}
+
+// Loaded once per visit: the categories and brands change only when an admin edits products
+const productFilterOptionsSlice = createSlice({
+  name: 'productFilterOptions',
+  initialState: {} as ProductFilterOptionsState,
+  reducers: {},
+  extraReducers: (builder) => {
+    builder
+      .addCase(loadFilterOptions.pending, (state) => ({ ...state, loading: true }))
+      .addCase(loadFilterOptions.fulfilled, (_state, { payload }) => ({
+        loading: false,
+        options: payload,
+      }))
+      .addCase(loadFilterOptions.rejected, failed)
+  },
+})
+
 export const { productCreateReset } = productCreateSlice.actions
 export const { productUpdateReset } = productUpdateSlice.actions
 export const { productCreateReviewReset } = productCreateReviewSlice.actions
@@ -216,4 +241,5 @@ export const productReducers = {
   productUpdate: productUpdateSlice.reducer,
   productCreateReview: productCreateReviewSlice.reducer,
   topRatedProduct: topRatedProductSlice.reducer,
+  productFilterOptions: productFilterOptionsSlice.reducer,
 }

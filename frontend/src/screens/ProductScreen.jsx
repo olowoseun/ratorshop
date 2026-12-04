@@ -3,8 +3,11 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Button, Row, Col, Image, ListGroup, Card, Form } from 'react-bootstrap'
 import { useDispatch, useSelector } from 'react-redux'
 import Rating from '../components/Rating'
-import { createProductReview, getProductDetails } from '../redux/actions/productActions'
-import { PRODUCT_CREATE_REVIEW_RESET } from '../redux/constants/productTypes'
+import {
+  createProductReview,
+  getProductDetails,
+  productCreateReviewReset,
+} from '../redux/slices/productSlices'
 import Loader from '../components/Loader'
 import Message from '../components/Message'
 import Meta from '../components/Meta'
@@ -32,7 +35,7 @@ const ProductScreen = () => {
       alert('Review submitted')
       setRating(0)
       setComment('')
-      dispatch({ type: PRODUCT_CREATE_REVIEW_RESET})
+      dispatch(productCreateReviewReset())
     }
     dispatch(getProductDetails(productId))
   }, [ dispatch, productId, successProductReview ])
@@ -43,10 +46,7 @@ const ProductScreen = () => {
 
   const submitHandler = e => {
     e.preventDefault()
-    dispatch(createProductReview(productId, {
-      rating,
-      comment
-    }))
+    dispatch(createProductReview({ productId, review: { rating, comment } }))
   }
 
   return (

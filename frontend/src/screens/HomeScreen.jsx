@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { Col, Row } from 'react-bootstrap'
 import { Link, useParams } from 'react-router-dom'
 import Product from '../components/Product'
-import { loadProducts } from '../redux/actions/productActions'
+import { loadProducts } from '../redux/slices/productSlices'
 import Loader from '../components/Loader'
 import Message from '../components/Message'
 import Paginate from '../components/Paginate'
@@ -19,7 +19,7 @@ const HomeScreen = () => {
   const { loading, error, products, pages, page } = productList
 
   useEffect(() => {
-    dispatch(loadProducts(keyword, pageNumber))
+    dispatch(loadProducts({ keyword, pageNumber }))
   }, [dispatch, keyword, pageNumber])
   
   return (

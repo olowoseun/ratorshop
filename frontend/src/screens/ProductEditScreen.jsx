@@ -3,8 +3,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import axios from 'axios'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Button, Form } from 'react-bootstrap'
-import { getProductDetails, updateProduct } from '../redux/actions/productActions'
-import { PRODUCT_UPDATE_RESET } from '../redux/constants/productTypes'
+import { getProductDetails, productUpdateReset, updateProduct } from '../redux/slices/productSlices'
 import FormContainer from '../components/FormContainer'
 import Message from '../components/Message'
 import Loader from '../components/Loader'
@@ -32,7 +31,7 @@ const ProductEditScreen = () => {
 
   useEffect(() => {
     if(successUpdate) {
-      dispatch({ type: PRODUCT_UPDATE_RESET })
+      dispatch(productUpdateReset())
       navigate('/admin/products')
     } else {
       if(!product.name || product._id !== productId) {

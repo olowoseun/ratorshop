@@ -9,9 +9,9 @@ import Loader from '../components/Loader'
 import { 
   createProduct,
   deleteProduct, 
-  loadProducts 
-} from '../redux/actions/productActions'
-import { PRODUCT_CREATE_RESET } from '../redux/constants/productTypes'
+  loadProducts,
+  productCreateReset,
+} from '../redux/slices/productSlices'
 import Paginate from '../components/Paginate'
 
 const ProductListScreen = () => {
@@ -33,14 +33,14 @@ const ProductListScreen = () => {
   const { userInfo } = userSignin
   
   useEffect(() => {
-    dispatch({ type: PRODUCT_CREATE_RESET })
+    dispatch(productCreateReset())
     if(!userInfo.isAdmin) {
       navigate('/signin')
     }
     if(successCreate) {
       navigate(`/admin/products/${createdProduct._id}/edit`)
     } else {
-      dispatch(loadProducts('', pageNumber))
+      dispatch(loadProducts({ pageNumber }))
     }
   }, [dispatch, navigate, userInfo, successDelete, successCreate, createdProduct, pageNumber])
 

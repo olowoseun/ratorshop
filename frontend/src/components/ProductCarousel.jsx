@@ -5,7 +5,7 @@ import { Carousel, Image } from 'react-bootstrap'
 
 import Loader from './Loader'
 import Message from './Message'
-import { loadTopRatedProducts } from '../redux/actions/productActions'
+import { loadTopRatedProducts } from '../redux/slices/productSlices'
 
 const ProductCarousel = () => {
   const dispatch = useDispatch()

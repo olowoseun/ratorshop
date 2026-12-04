@@ -1,13 +1,5 @@
 import { combineReducers } from '@reduxjs/toolkit'
-import { 
-  productListReducer as productList, 
-  productCreateReducer as productCreate,
-  productCreateReviewReducer as productCreateReview,
-  productDeleteReducer as productDelete,
-  productDetailsReducer as productDetails,
-  productUpdateReducer as productUpdate,
-  topRatedProductReducer as topRatedProduct 
-} from './productReducers'
+import { productReducers } from '../slices/productSlices'
 import cart from '../slices/cartSlice'
 import { 
   userSigninReducer as userSignin, 
@@ -27,6 +19,7 @@ import {
   myOrderListReducer as myOrderList } from './orderReducers'
 
 const rootReducer = combineReducers({
+  ...productReducers,
   cart,
   createOrder,
   myOrderList,
@@ -34,13 +27,6 @@ const rootReducer = combineReducers({
   orderDetails,
   orderList,
   orderPay,
-  productCreate,
-  productCreateReview,
-  productDelete,
-  productList,
-  productDetails,
-  productUpdate,
-  topRatedProduct,
   userDelete,
   userDetails,
   userList,

@@ -27,3 +27,6 @@ yarn-error.log*
 # playwright
 /test-results
 /playwright-report
+
+# compiled server
+/backend/dist

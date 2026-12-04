@@ -1,0 +1,10 @@
+{
+  // Compiles the server to backend/dist for production (npm run build:server)
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "dist",
+    "sourceMap": true
+  },
+  "exclude": ["dist", "node_modules", "tests"]
+}

@@ -46,3 +46,10 @@ h2 {
 .carousel a {
   margin: 0 auto;
 }
+
+/* Product filters: collapsible on phones, always open from the md breakpoint */
+@media (min-width: 768px) {
+  .filters-collapse.collapse:not(.show) {
+    display: block;
+  }
+}

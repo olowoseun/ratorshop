@@ -18,8 +18,9 @@ const starClass = (value: number, position: number): string =>
 const Rating = ({ value, text, color = '#D4AF37' }: RatingProps) => {
   return (
     <div className="rating">
+      <span className="sr-only">Rated {value} out of 5</span>
       {[1, 2, 3, 4, 5].map((position) => (
-        <span key={position}>
+        <span key={position} aria-hidden="true">
           <i style={{ color }} className={starClass(value, position)}></i>
         </span>
       ))}

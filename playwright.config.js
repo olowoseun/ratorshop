@@ -17,7 +17,7 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
-      command: 'node e2e/start-backend.mjs',
+      command: 'npx tsx e2e/start-backend.mjs',
       url: `http://127.0.0.1:${BACKEND_PORT}/api/products`,
       env: {
         PORT: String(BACKEND_PORT),

@@ -11,7 +11,6 @@
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true,
-    "exactOptionalPropertyTypes": false,
 
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
@@ -19,13 +18,9 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
 
-    // Temporary while files are converted; set to false once every file is .ts
-    "allowJs": true,
-    "checkJs": false,
-
     "rootDir": ".",
     "noEmit": true
   },
-  "include": ["**/*.ts", "**/*.js"],
+  "include": ["**/*.ts"],
   "exclude": ["dist", "node_modules"]
 }

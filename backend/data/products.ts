@@ -1,4 +1,9 @@
-const products = [
+import type { IProduct } from '../models/product.js'
+
+/** Sample products; the seeder sets `user` to the admin. `reviews` defaults to []. */
+export type ProductSeed = Omit<IProduct, 'user' | 'reviews'>
+
+const products: ProductSeed[] = [
   {
     name: 'Airpods Wireless Bluetooth Headphones',
     image: '/images/airpods.jpg',

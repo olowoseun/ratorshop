@@ -3,12 +3,12 @@ import { Button, Col, Form } from 'react-bootstrap'
 
 import { useAppDispatch, useAppSelector } from '../redux/hooks'
 import { loadFilterOptions } from '../redux/slices/productSlices'
+import type { FilterOptionCount } from '../types'
 import { formatPrice } from '../utils/prices'
+import { toSearchParams } from '../utils/productFilters'
 import { useProductFilters } from '../utils/useProductFilters'
 import Message from './Message'
 import Rating from './Rating'
-
-const RATING_CHOICES = [4, 3, 2]
 
 /** Adds `value` to the list, or removes it if present; undefined when the list ends up empty */
 const toggle = (list: string[] | undefined, value: string): string[] | undefined => {
@@ -16,37 +16,55 @@ const toggle = (list: string[] | undefined, value: string): string[] | undefined
   return next.length ? next : undefined
 }
 
-/** Offered values plus any selected ones the catalogue no longer has, so they can be unticked */
-const withSelected = (offered: string[] = [], selected: string[] = []) => [
+/** Offered options plus any selected ones the catalogue no longer has, so they can be unticked */
+const withSelected = (
+  offered: FilterOptionCount[] = [],
+  selected: string[] = []
+): FilterOptionCount[] => [
   ...offered,
-  ...selected.filter((value) => !offered.includes(value)),
+  ...selected
+    .filter((value) => !offered.some((option) => option.value === value))
+    .map((value) => ({ value, count: 0 })),
 ]
+
+/** An option's label with the number of products choosing it would show */
+const Counted = ({ label, count }: { label: React.ReactNode; count?: number }) => (
+  <>
+    {label}
+    {count !== undefined && <span className="text-muted"> ({count})</span>}
+  </>
+)
 
 const toPrice = (text: string): number | undefined => (text.trim() ? Number(text) : undefined)
 
 interface CheckListProps {
   legend: string
   name: string
-  values: string[]
+  options: FilterOptionCount[]
   selected: string[] | undefined
   onToggle: (value: string) => void
 }
 
-const CheckList = ({ legend, name, values, selected, onToggle }: CheckListProps) => (
+/** A group of options; one that would show nothing is disabled unless already ticked */
+const CheckList = ({ legend, name, options, selected, onToggle }: CheckListProps) => (
   <fieldset className="mb-4">
     <legend className="h6">{legend}</legend>
-    {values.map((value) => (
-      <Form.Check
-        key={value}
-        type="checkbox"
-        id={`${name}-${value}`}
-        label={value}
-        checked={selected?.includes(value) ?? false}
-        onChange={() => {
-          onToggle(value)
-        }}
-      />
-    ))}
+    {options.map(({ value, count }) => {
+      const checked = selected?.includes(value) ?? false
+      return (
+        <Form.Check
+          key={value}
+          type="checkbox"
+          id={`${name}-${value}`}
+          label={<Counted label={value} count={count} />}
+          checked={checked}
+          disabled={count === 0 && !checked}
+          onChange={() => {
+            onToggle(value)
+          }}
+        />
+      )
+    })}
   </fieldset>
 )
 
@@ -56,9 +74,12 @@ const ProductFilters = () => {
   const { options, error } = useAppSelector((state) => state.productFilterOptions)
   const { filters, setFilters, clearFilters, activeFilterCount } = useProductFilters()
 
+  // The counts depend on the filters and keyword, not on the sort or page
+  const countsKey = toSearchParams({ ...filters, sort: undefined, page: undefined }).toString()
   useEffect(() => {
-    if (!options) void dispatch(loadFilterOptions())
-  }, [dispatch, options])
+    void dispatch(loadFilterOptions({ ...filters, sort: undefined, page: undefined }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- countsKey stands for filters
+  }, [dispatch, countsKey])
 
   // The price inputs apply on submit, so typing doesn't reload the list on every keystroke
   const [minPrice, setMinPrice] = useState('')
@@ -97,7 +118,7 @@ const ProductFilters = () => {
       <CheckList
         legend="Category"
         name="category"
-        values={withSelected(options?.categories, filters.category)}
+        options={withSelected(options?.categories, filters.category)}
         selected={filters.category}
         onToggle={(value) => {
           setFilters({ category: toggle(filters.category, value) })
@@ -106,7 +127,7 @@ const ProductFilters = () => {
       <CheckList
         legend="Brand"
         name="brand"
-        values={withSelected(options?.brands, filters.brand)}
+        options={withSelected(options?.brands, filters.brand)}
         selected={filters.brand}
         onToggle={(value) => {
           setFilters({ brand: toggle(filters.brand, value) })
@@ -161,18 +182,19 @@ const ProductFilters = () => {
           type="radio"
           id="rating-any"
           name="rating"
-          label="Any rating"
+          label={<Counted label="Any rating" count={options?.anyRating} />}
           checked={filters.rating === undefined}
           onChange={() => {
             setFilters({ rating: undefined })
           }}
         />
-        {RATING_CHOICES.map((value) => (
+        {(options?.ratings ?? []).map(({ value, count }) => (
           <Form.Check key={value} type="radio" id={`rating-${String(value)}`}>
             <Form.Check.Input
               type="radio"
               name="rating"
               checked={filters.rating === value}
+              disabled={count === 0 && filters.rating !== value}
               onChange={() => {
                 setFilters({ rating: value })
               }}
@@ -182,6 +204,7 @@ const ProductFilters = () => {
                 <Rating value={value} /> <span className="ml-1">&amp; up</span>
               </span>
               <span className="sr-only">{value} stars and up</span>
+              <span className="text-muted"> ({count})</span>
             </Form.Check.Label>
           </Form.Check>
         ))}
@@ -192,7 +215,7 @@ const ProductFilters = () => {
         <Form.Check
           type="switch"
           id="in-stock"
-          label="In stock only"
+          label={<Counted label="In stock only" count={options?.inStock} />}
           checked={filters.inStock ?? false}
           onChange={(e) => {
             setFilters({ inStock: e.target.checked || undefined })

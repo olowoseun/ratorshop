@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { ProductQueryError, parseProductQuery } from '../utils/productQuery.js'
+import { buildFilter, ProductQueryError, parseProductQuery } from '../utils/productQuery.js'
 
 describe('parseProductQuery', () => {
   it('defaults to every product, insertion order, page 1', () => {
@@ -69,5 +69,24 @@ describe('parseProductQuery', () => {
     [{ brand: { $ne: 'x' } }, 'brand must be text'],
   ])('rejects %o', (raw, message) => {
     expect(() => parseProductQuery(raw)).toThrow(new ProductQueryError(message))
+  })
+
+  it('leaves one filter out of buildFilter, for counting its options', () => {
+    const { query } = parseProductQuery({
+      keyword: 'pro',
+      category: 'Books',
+      brand: 'Sony',
+      rating: '4',
+      inStock: 'true',
+    })
+    expect(Object.keys(buildFilter(query, 'brand'))).toEqual([
+      'name',
+      'category',
+      'rating',
+      'countInStock',
+    ])
+    expect(buildFilter(query, 'inStock')).not.toHaveProperty('countInStock')
+    expect(buildFilter(query, 'rating')).not.toHaveProperty('rating')
+    expect(buildFilter(query, 'category')).not.toHaveProperty('category')
   })
 })

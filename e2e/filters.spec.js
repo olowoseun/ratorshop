@@ -5,7 +5,10 @@ import { expect, test } from '@playwright/test'
 
 const productNames = (page) => page.locator('.card .card-title')
 const sidebar = (page) => page.getByRole('complementary', { name: 'Product filters' })
-const filter = (page, label) => sidebar(page).getByLabel(label, { exact: true })
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/** A filter option by name; its label also shows a count, e.g. 'Books (2)' */
+const filter = (page, label) =>
+  sidebar(page).getByLabel(new RegExp(`^${escapeRegex(label)} \\(\\d+\\)$`))
 
 /**
  * Ticks a filter. The URL update that ticks it runs as a React transition, so click and then
@@ -20,9 +23,20 @@ test('shopper filters by category and brand, and the URL keeps the filters', asy
   await page.goto('/')
   await expect(page.getByText('12 products')).toBeVisible()
 
+  // Every option shows how many products choosing it would give
+  await expect(sidebar(page).getByLabel('Books (2)', { exact: true })).toBeVisible()
+  await expect(sidebar(page).getByLabel('Apple (2)', { exact: true })).toBeVisible()
+
   await tick(page, 'Home & Kitchen')
   await expect(page).toHaveURL(/\?category=Home\+%26\+Kitchen$/)
   await expect(page.getByText('2 products')).toBeVisible()
+
+  // Brands now count kitchen products only, and brands with none can't be chosen; other
+  // categories keep their counts, since ticking one adds to the list
+  await expect(sidebar(page).getByLabel('Hearthline (2)', { exact: true })).toBeEnabled()
+  await expect(sidebar(page).getByLabel('Apple (0)', { exact: true })).toBeDisabled()
+  await expect(sidebar(page).getByLabel('Books (2)', { exact: true })).toBeEnabled()
+  await expect(sidebar(page).getByLabel('In stock only (1)', { exact: true })).toBeVisible()
   await expect(productNames(page)).toHaveText(['Cast Iron Skillet 26cm', 'Pour-Over Coffee Set'])
 
   await tick(page, 'Books')
@@ -50,8 +64,8 @@ test('shopper filters by price, rating and stock, and sorts', async ({ page }) =
   await page.goto('/?category=Books&category=Home+%26+Kitchen&category=Sports')
   await expect(page.getByText('6 products')).toBeVisible()
 
-  await filter(page, 'Minimum price').fill('20')
-  await filter(page, 'Maximum price').fill('40')
+  await sidebar(page).getByLabel('Minimum price').fill('20')
+  await sidebar(page).getByLabel('Maximum price').fill('40')
   await sidebar(page).getByRole('button', { name: 'Apply price' }).click()
   await expect(page).toHaveURL(/minPrice=20&maxPrice=40/)
   await expect(productNames(page)).toHaveText([
@@ -76,14 +90,14 @@ test('shopper filters by price, rating and stock, and sorts', async ({ page }) =
     'The Pragmatic Weekend Coder',
   ])
 
-  const fourStars = sidebar(page).getByRole('radio', { name: '4 stars and up', exact: true })
+  const fourStars = sidebar(page).getByRole('radio', { name: /^4 stars and up \(\d+\)$/ })
   await fourStars.click()
   await expect(fourStars).toBeChecked()
   await expect(productNames(page)).toHaveText(['The Pragmatic Weekend Coder'])
 
   // A price range the other way round is caught before it reaches the list
-  await filter(page, 'Minimum price').fill('50')
-  await filter(page, 'Maximum price').fill('10')
+  await sidebar(page).getByLabel('Minimum price').fill('50')
+  await sidebar(page).getByLabel('Maximum price').fill('10')
   await sidebar(page).getByRole('button', { name: 'Apply price' }).click()
   await expect(sidebar(page).getByText('must not be more than the maximum')).toBeVisible()
   await expect(page).toHaveURL(/minPrice=20&maxPrice=40/)

@@ -11,6 +11,7 @@ export type {
   PaymentResultDTO,
   PayOrderBody,
   ProductDTO,
+  FilterOptionCount,
   ProductFilterOptions,
   ProductListQuery,
   ProductListResponse,

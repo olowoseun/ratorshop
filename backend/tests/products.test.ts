@@ -248,18 +248,103 @@ describe('products API', () => {
       expect(injected.body.message).toBe('brand must be text')
     })
 
-    it('lists the categories, brands and price range to filter by', async () => {
+    it('lists every filter option with its count', async () => {
       const empty = await api().get('/api/products/filters')
-      expect(empty.body).toEqual({ categories: [], brands: [], price: { min: 0, max: 0 } })
+      expect(empty.body).toEqual({
+        categories: [],
+        brands: [],
+        ratings: [
+          { value: 4, count: 0 },
+          { value: 3, count: 0 },
+          { value: 2, count: 0 },
+        ],
+        anyRating: 0,
+        inStock: 0,
+        price: { min: 0, max: 0 },
+      })
 
       await seedCatalogue((await createUser({ isAdmin: true })).user)
       const res = await api().get('/api/products/filters')
       expect(res.status).toBe(200)
       expect(res.body).toEqual({
-        categories: ['Books', 'Electronics', 'Sports'],
-        brands: ['Logitech', 'Nike', 'Penguin', 'Sony'],
+        categories: [
+          { value: 'Books', count: 2 },
+          { value: 'Electronics', count: 2 },
+          { value: 'Sports', count: 1 },
+        ],
+        brands: [
+          { value: 'Logitech', count: 1 },
+          { value: 'Nike', count: 1 },
+          { value: 'Penguin', count: 2 },
+          { value: 'Sony', count: 1 },
+        ],
+        ratings: [
+          { value: 4, count: 3 },
+          { value: 3, count: 5 },
+          { value: 2, count: 5 },
+        ],
+        anyRating: 5,
+        inStock: 4,
         price: { min: 12, max: 199 },
       })
+    })
+
+    it("counts each option within the other filters, ignoring the option's own group", async () => {
+      await seedCatalogue((await createUser({ isAdmin: true })).user)
+
+      // With Books ticked, the other categories still count as if ticked too (they'd be added),
+      // but brands, ratings and stock count only books
+      const books = await api().get('/api/products/filters').query({ category: 'Books' })
+      expect(books.body).toMatchObject({
+        categories: [
+          { value: 'Books', count: 2 },
+          { value: 'Electronics', count: 2 },
+          { value: 'Sports', count: 1 },
+        ],
+        brands: [
+          { value: 'Logitech', count: 0 },
+          { value: 'Nike', count: 0 },
+          { value: 'Penguin', count: 2 },
+          { value: 'Sony', count: 0 },
+        ],
+        ratings: [
+          { value: 4, count: 2 },
+          { value: 3, count: 2 },
+          { value: 2, count: 2 },
+        ],
+        anyRating: 2,
+        inStock: 2,
+      })
+
+      // In stock only hides the out-of-stock Logitech mouse from the brand counts, but the
+      // in-stock count itself ignores that switch (it counts Sony's products in stock)
+      const sony = await api()
+        .get('/api/products/filters')
+        .query({ brand: 'Sony', inStock: 'true', keyword: 'pro' })
+      expect(sony.body).toMatchObject({
+        categories: [
+          { value: 'Books', count: 0 },
+          { value: 'Electronics', count: 1 },
+          { value: 'Sports', count: 0 },
+        ],
+        brands: [
+          { value: 'Logitech', count: 0 },
+          { value: 'Nike', count: 0 },
+          { value: 'Penguin', count: 0 },
+          { value: 'Sony', count: 1 },
+        ],
+        inStock: 1,
+      })
+
+      // The counts match what the list would show after choosing the option
+      const list = await api().get('/api/products').query({ category: 'Books', brand: 'Penguin' })
+      expect(list.body.count).toBe(2)
+    })
+
+    it('rejects invalid filter option queries like the list does', async () => {
+      const res = await api().get('/api/products/filters').query({ rating: '9' })
+      expect(res.status).toBe(400)
+      expect(res.body.message).toBe('rating must be a number, 1 to 5')
     })
   })
 })

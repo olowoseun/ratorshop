@@ -99,10 +99,28 @@ export interface ProductListQuery {
   page?: number
 }
 
-/** GET /api/products/filters: the values the shop's filters can offer */
+/** A filter option and how many products choosing it would show */
+export interface FilterOptionCount<T = string> {
+  value: T
+  count: number
+}
+
+/**
+ * GET /api/products/filters: the filter options, with counts for the products matching the
+ * query's other filters. Takes the same query parameters as GET /api/products.
+ */
 export interface ProductFilterOptions {
-  categories: string[]
-  brands: string[]
+  /** Every category in the catalogue, sorted by name */
+  categories: FilterOptionCount[]
+  /** Every brand in the catalogue, sorted by name */
+  brands: FilterOptionCount[]
+  /** Minimum ratings to offer (4, 3 and 2 stars and up) */
+  ratings: FilterOptionCount<number>[]
+  /** Products of any rating */
+  anyRating: number
+  /** Products in stock */
+  inStock: number
+  /** The price range of the whole catalogue */
   price: { min: number; max: number }
 }
 

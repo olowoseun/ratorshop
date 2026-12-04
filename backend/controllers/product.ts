@@ -9,7 +9,7 @@ import type {
   ReviewBody,
   UpdateProductBody,
 } from '../types/api.js'
-import { PAGE_SIZE, parseProductQuery } from '../utils/productQuery.js'
+import { buildFilter, PAGE_SIZE, parseProductQuery } from '../utils/productQuery.js'
 
 type IdParams = { id: string }
 
@@ -34,21 +34,60 @@ const getProducts = asyncHandler(async (req, res) => {
   res.json({ products, ...body })
 })
 
-// @desc the categories, brands and price range the product filters can offer
+// The minimum ratings the rating filter offers
+const RATING_CHOICES = [4, 3, 2]
+
+/** Every value of `names` with its count (0 when none match), sorted by name */
+const withCounts = (names: string[], counts: { _id: string; count: number }[]) => {
+  const byValue = new Map(counts.map(({ _id, count }) => [_id, count]))
+  return names
+    .sort((a, b) => a.localeCompare(b))
+    .map((value) => ({ value, count: byValue.get(value) ?? 0 }))
+}
+
+// @desc the filter options, each with the number of products choosing it would show
 // @route GET /api/products/filters
 // @access public
 const getProductFilters = asyncHandler<IdParams, ProductFilterOptions>(async (req, res) => {
-  const [categories, brands, [bounds]] = await Promise.all([
-    Product.distinct('category'),
-    Product.distinct('brand'),
-    Product.aggregate<{ min: number; max: number }>([
-      { $group: { _id: null, min: { $min: '$price' }, max: { $max: '$price' } } },
-    ]),
-  ])
-  const byName = (a: string, b: string) => a.localeCompare(b)
+  const { query } = parseProductQuery(req.query)
+
+  const countBy = (field: 'category' | 'brand') =>
+    Product.aggregate<{ _id: string; count: number }>([
+      { $match: buildFilter(query, field) },
+      { $group: { _id: `$${field}`, count: { $sum: 1 } } },
+    ])
+  const ratingTotals = Object.fromEntries(
+    RATING_CHOICES.map((rating) => [
+      `atLeast${String(rating)}`,
+      { $sum: { $cond: [{ $gte: ['$rating', rating] }, 1, 0] } },
+    ])
+  )
+
+  const [categories, brands, categoryCounts, brandCounts, [ratingCounts], inStock, [bounds]] =
+    await Promise.all([
+      Product.distinct('category'),
+      Product.distinct('brand'),
+      countBy('category'),
+      countBy('brand'),
+      Product.aggregate<Record<string, number>>([
+        { $match: buildFilter(query, 'rating') },
+        { $group: { _id: null, total: { $sum: 1 }, ...ratingTotals } },
+      ]),
+      Product.countDocuments({ ...buildFilter(query, 'inStock'), countInStock: { $gt: 0 } }),
+      Product.aggregate<{ min: number; max: number }>([
+        { $group: { _id: null, min: { $min: '$price' }, max: { $max: '$price' } } },
+      ]),
+    ])
+
   res.json({
-    categories: categories.sort(byName),
-    brands: brands.sort(byName),
+    categories: withCounts(categories, categoryCounts),
+    brands: withCounts(brands, brandCounts),
+    ratings: RATING_CHOICES.map((rating) => ({
+      value: rating,
+      count: ratingCounts?.[`atLeast${String(rating)}`] ?? 0,
+    })),
+    anyRating: ratingCounts?.total ?? 0,
+    inStock,
     price: { min: bounds?.min ?? 0, max: bounds?.max ?? 0 },
   })
 })

@@ -77,6 +77,34 @@ function number(
   return value
 }
 
+/** The filters whose options show counts; each count ignores that filter's own selection */
+export type CountedFilter = 'category' | 'brand' | 'rating' | 'inStock'
+
+/**
+ * The MongoDB filter for a parsed query. `except` leaves one filter out, for counting that
+ * filter's options: ticking another brand adds to the brands already ticked, so the brand counts
+ * must not be narrowed by them.
+ */
+export function buildFilter(
+  query: ProductListQuery,
+  except?: CountedFilter
+): QueryFilter<IProduct> {
+  const filter: QueryFilter<IProduct> = {}
+  // Escape regex metacharacters so the keyword matches literally (and can't build a costly pattern)
+  if (query.keyword) filter.name = { $regex: escapeRegex(query.keyword), $options: 'i' }
+  if (query.category && except !== 'category') filter.category = { $in: query.category }
+  if (query.brand && except !== 'brand') filter.brand = { $in: query.brand }
+  if (query.minPrice !== undefined || query.maxPrice !== undefined) {
+    filter.price = {
+      ...(query.minPrice !== undefined && { $gte: query.minPrice }),
+      ...(query.maxPrice !== undefined && { $lte: query.maxPrice }),
+    }
+  }
+  if (query.rating !== undefined && except !== 'rating') filter.rating = { $gte: query.rating }
+  if (query.inStock && except !== 'inStock') filter.countInStock = { $gt: 0 }
+  return filter
+}
+
 /**
  * Turns the query string of GET /api/products into a MongoDB filter, sort and page.
  * Throws ProductQueryError (400) for invalid values.
@@ -122,23 +150,9 @@ export function parseProductQuery(raw: RawQuery): ParsedProductQuery {
     number(raw, 'pageNumber', { min: 1, integer: true })
   if (page !== undefined) query.page = page
 
-  const filter: QueryFilter<IProduct> = {}
-  // Escape regex metacharacters so the keyword matches literally (and can't build a costly pattern)
-  if (query.keyword) filter.name = { $regex: escapeRegex(query.keyword), $options: 'i' }
-  if (query.category) filter.category = { $in: query.category }
-  if (query.brand) filter.brand = { $in: query.brand }
-  if (query.minPrice !== undefined || query.maxPrice !== undefined) {
-    filter.price = {
-      ...(query.minPrice !== undefined && { $gte: query.minPrice }),
-      ...(query.maxPrice !== undefined && { $lte: query.maxPrice }),
-    }
-  }
-  if (query.rating !== undefined) filter.rating = { $gte: query.rating }
-  if (query.inStock) filter.countInStock = { $gt: 0 }
-
   return {
     query,
-    filter,
+    filter: buildFilter(query),
     sort: withTieBreaker(query.sort ? SORTS[query.sort] : {}),
     page: query.page ?? 1,
   }

@@ -22,9 +22,15 @@ export const loadProducts = apiThunk<ProductListResponse, ProductListQuery>(
     (await axios.get<ProductListResponse>(`/api/products?${toSearchParams(query).toString()}`)).data
 )
 
-export const loadFilterOptions = apiThunk<ProductFilterOptions>(
+/** The filter options, counted for the products matching `query`'s other filters */
+export const loadFilterOptions = apiThunk<ProductFilterOptions, ProductListQuery>(
   'productFilterOptions/load',
-  async () => (await axios.get<ProductFilterOptions>('/api/products/filters')).data
+  async (query) =>
+    (
+      await axios.get<ProductFilterOptions>(
+        `/api/products/filters?${toSearchParams(query).toString()}`
+      )
+    ).data
 )
 
 export const loadTopRatedProducts = apiThunk<ProductDTO[]>(
@@ -80,6 +86,8 @@ export interface ProductListState extends RequestStatus {
   pages?: number
   page?: number
   count?: number
+  /** The newest request: an older one finishing later must not replace its results */
+  requestId?: string
 }
 
 const productListSlice = createSlice({
@@ -88,15 +96,26 @@ const productListSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(loadProducts.pending, () => ({ loading: true, products: [] }))
-      .addCase(loadProducts.fulfilled, (_state, { payload }) => ({
-        loading: false,
-        products: payload.products,
-        pages: payload.pages,
-        page: payload.page,
-        count: payload.count,
+      .addCase(loadProducts.pending, (_state, { meta }) => ({
+        loading: true,
+        products: [],
+        requestId: meta.requestId,
       }))
-      .addCase(loadProducts.rejected, failed)
+      .addCase(loadProducts.fulfilled, (state, { payload, meta }) =>
+        meta.requestId !== state.requestId
+          ? state
+          : {
+              loading: false,
+              products: payload.products,
+              pages: payload.pages,
+              page: payload.page,
+              count: payload.count,
+              requestId: meta.requestId,
+            }
+      )
+      .addCase(loadProducts.rejected, (state, action) =>
+        action.meta.requestId !== state.requestId ? state : failed(state, action)
+      )
   },
 })
 
@@ -211,21 +230,31 @@ const topRatedProductSlice = createSlice({
 
 export interface ProductFilterOptionsState extends RequestStatus {
   options?: ProductFilterOptions
+  /** The newest request: an older one finishing later must not replace its counts */
+  requestId?: string
 }
 
-// Loaded once per visit: the categories and brands change only when an admin edits products
+// Reloaded whenever the filters change, since the counts depend on them. The previous options stay
+// shown while loading, so the sidebar doesn't flicker.
 const productFilterOptionsSlice = createSlice({
   name: 'productFilterOptions',
   initialState: {} as ProductFilterOptionsState,
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(loadFilterOptions.pending, (state) => ({ ...state, loading: true }))
-      .addCase(loadFilterOptions.fulfilled, (_state, { payload }) => ({
-        loading: false,
-        options: payload,
+      .addCase(loadFilterOptions.pending, (state, { meta }) => ({
+        ...state,
+        loading: true,
+        requestId: meta.requestId,
       }))
-      .addCase(loadFilterOptions.rejected, failed)
+      .addCase(loadFilterOptions.fulfilled, (state, { payload, meta }) =>
+        meta.requestId !== state.requestId
+          ? state
+          : { loading: false, options: payload, requestId: meta.requestId }
+      )
+      .addCase(loadFilterOptions.rejected, (state, action) =>
+        action.meta.requestId !== state.requestId ? state : { ...state, ...failed(state, action) }
+      )
   },
 })
 

@@ -133,7 +133,7 @@ Run these from the repository root unless noted otherwise:
 | `sort`                 | `newest`, `price_asc`, `price_desc` or `rating`; default is the order products were added |
 | `page`                 | Page number, from 1                                                                       |
 
-An invalid value gets a 400 response whose `message` says what is allowed. `GET /api/products/filters` returns the categories, brands and price range to offer as filters.
+An invalid value gets a 400 response whose `message` says what is allowed. `GET /api/products/filters` returns the filter options (categories, brands, minimum ratings and in stock) with the number of products each would show, and the catalogue's price range. It takes the same parameters, and each count applies all the other filters but not its own group, since options within a group add to each other.
 
 ## Checks and CI
 

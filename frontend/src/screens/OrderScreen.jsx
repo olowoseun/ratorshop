@@ -29,13 +29,11 @@ const OrderScreen = () => {
   const orderDeliver = useSelector(state => state.orderDeliver)
   const { loading: loadingDeliver, success: successDeliver } = orderDeliver
 
-  if(!loading) {
-    const addDecimals = num => {
-      return (Math.round(num * 100) /100).toFixed(2)
-    }
-  
-    order.itemsPrice = addDecimals(order.orderItems.reduce((acc, curItem) => acc + curItem.price * curItem.qty, 0))
-  }
+  // Derived for display only: never write into state from the store
+  const addDecimals = num => (Math.round(num * 100) / 100).toFixed(2)
+  const itemsPrice = order?.orderItems
+    ? addDecimals(order.orderItems.reduce((acc, curItem) => acc + curItem.price * curItem.qty, 0))
+    : undefined
   
   useEffect(() => {
     if(!userInfo) {
@@ -148,7 +146,7 @@ const OrderScreen = () => {
               <ListGroup.Item>
                 <Row>
                   <Col>Items</Col>
-                  <Col>${ order.itemsPrice}</Col>
+                  <Col>${ itemsPrice }</Col>
                 </Row>
               </ListGroup.Item>
               <ListGroup.Item>

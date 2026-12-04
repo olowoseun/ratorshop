@@ -90,6 +90,34 @@ describe('users API', () => {
     expect(unchanged.body).toMatchObject({ name: 'Still Admin', isAdmin: true })
   })
 
+  it('rejects a profile update to an email another user has', async () => {
+    await createUser({ isAdmin: true })
+    const { token } = await createUser()
+    const res = await api()
+      .put('/api/users/profile')
+      .set(auth(token))
+      .send({ email: 'admin@test.dev' })
+    expect(res.status).toBe(400)
+    expect(res.body.message).toBe('Email is already in use')
+
+    const same = await api()
+      .put('/api/users/profile')
+      .set(auth(token))
+      .send({ email: 'shopper@test.dev', name: 'Same email' })
+    expect(same.status).toBe(200)
+  })
+
+  it("rejects an admin edit that gives a user another user's email", async () => {
+    const admin = await createUser({ isAdmin: true })
+    const { user } = await createUser()
+    const res = await api()
+      .put(`/api/users/${user._id}`)
+      .set(auth(admin.token))
+      .send({ email: 'admin@test.dev' })
+    expect(res.status).toBe(400)
+    expect(res.body.message).toBe('Email is already in use')
+  })
+
   it('restricts admin routes to admins', async () => {
     const { token } = await createUser()
     expect((await api().get('/api/users').set(auth(token))).status).toBe(401)

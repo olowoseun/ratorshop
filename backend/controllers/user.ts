@@ -1,3 +1,4 @@
+import type { Response } from 'express'
 import type { ParamsDictionary } from 'express-serve-static-core'
 import asyncHandler from 'express-async-handler'
 
@@ -15,6 +16,23 @@ import type {
 import generateToken from '../utils/generateToken.js'
 
 type IdParams = { id: string }
+
+/**
+ * Responds 400 if `email` belongs to a user other than `user`. The unique index would reject it
+ * anyway, but with a raw database error.
+ */
+async function assertEmailAvailable(
+  email: string | undefined,
+  user: UserDocument,
+  res: Response
+): Promise<void> {
+  if (!email || email === user.email) return
+  const owner = await User.exists({ email })
+  if (owner && !owner._id.equals(user._id)) {
+    res.status(400)
+    throw new Error('Email is already in use')
+  }
+}
 
 const toProfile = (user: UserDocument): UserProfile => ({
   _id: user._id.toString(),
@@ -91,6 +109,8 @@ const updateUserProfile = asyncHandler<ParamsDictionary, UserInfo, UpdateProfile
       throw new Error('User not found')
     }
 
+    await assertEmailAvailable(req.body.email, user, res)
+
     user.name = req.body.name || user.name
     user.email = req.body.email || user.email
     if (req.body.password) {
@@ -147,6 +167,8 @@ const updateUser = asyncHandler<IdParams, UserProfile, UpdateUserBody>(async (re
     res.status(404)
     throw new Error('User not found')
   }
+
+  await assertEmailAvailable(req.body.email, user, res)
 
   user.name = req.body.name || user.name
   user.email = req.body.email || user.email

@@ -1,4 +1,4 @@
-import { configureStore } from '@reduxjs/toolkit'
+import { configureStore, type ThunkAction, type UnknownAction } from '@reduxjs/toolkit'
 
 import { loadPersistedState } from './persistence'
 import cart from './slices/cartSlice'
@@ -18,3 +18,7 @@ export const store = configureStore({
   },
   preloadedState: loadPersistedState(),
 })
+
+export type RootState = ReturnType<typeof store.getState>
+export type AppDispatch = typeof store.dispatch
+export type AppThunk<ReturnType = void> = ThunkAction<ReturnType, RootState, unknown, UnknownAction>

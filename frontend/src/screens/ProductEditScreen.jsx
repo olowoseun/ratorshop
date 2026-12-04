@@ -34,10 +34,12 @@ const ProductEditScreen = () => {
       dispatch(productUpdateReset())
       navigate('/admin/products')
     } else {
-      if(!product.name || product._id !== productId) {
+      if(!product || product._id !== productId) {
         dispatch(getProductDetails(productId))
+        return
       }
-  
+
+      // Fill the form only once this product is loaded
       setName(product.name)
       setPrice(product.price)
       setImage(product.image)

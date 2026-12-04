@@ -45,9 +45,11 @@ const ProfileScreen = () => {
       dispatch(userUpdateProfileReset())
       dispatch(getUserDetails('profile'))
       dispatch(listMyOrders())
-    } 
-    setName(user.name)
-    setEmail(user.email)
+    } else {
+      // Fill the form only once the user is loaded
+      setName(user.name)
+      setEmail(user.email)
+    }
   }, [dispatch, navigate, userInfo, user, success])
 
   const submitHandler = e => {

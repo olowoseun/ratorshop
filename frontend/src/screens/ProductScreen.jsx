@@ -53,7 +53,7 @@ const ProductScreen = () => {
     <>
       <Link className='btn btn-dark my-3' to='/'>Go Back</Link>
       { loading ? <Loader /> : error ? <Message variant='danger'>{error}</Message> 
-      : (
+      : !product ? null : (
       <>
         <Meta title={product.name} />
         <Row>

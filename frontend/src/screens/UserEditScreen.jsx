@@ -29,9 +29,12 @@ const UserEditScreen = () => {
       dispatch(userUpdateReset())
       navigate('/admin/users')
     } else {
-      if(!user.name || user._id !== userId) {
-      dispatch(getUserDetails(userId))
+      if(!user || user._id !== userId) {
+        dispatch(getUserDetails(userId))
+        return
       }
+
+      // Fill the form only once this user is loaded
       setName(user.name)
       setEmail(user.email)
       setIsAdmin(user.isAdmin)

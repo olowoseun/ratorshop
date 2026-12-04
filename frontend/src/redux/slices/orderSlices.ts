@@ -2,27 +2,36 @@
 import { createSlice } from '@reduxjs/toolkit'
 import axios from 'axios'
 
+import type {
+  CreateOrderBody,
+  OrderDTO,
+  OrderWithUser,
+  OrderWithUserName,
+  PayOrderBody,
+  RequestStatus,
+} from '../../types'
 import { apiThunk, authConfig, failed } from '../apiHelpers'
 import { signedOut } from '../sessionActions'
 
 // ---------- Thunks ----------
 
-export const createOrder = apiThunk(
+export const createOrder = apiThunk<OrderDTO, CreateOrderBody>(
   'createOrder/create',
   async (order, { getState }) =>
-    (await axios.post('/api/orders', order, authConfig(getState, { json: true }))).data
+    (await axios.post<OrderDTO>('/api/orders', order, authConfig(getState, { json: true }))).data
 )
 
-export const getOrderDetails = apiThunk(
+export const getOrderDetails = apiThunk<OrderWithUser, string>(
   'orderDetails/load',
-  async (id, { getState }) => (await axios.get(`/api/orders/${id}`, authConfig(getState))).data
+  async (id, { getState }) =>
+    (await axios.get<OrderWithUser>(`/api/orders/${id}`, authConfig(getState))).data
 )
 
-export const payOrder = apiThunk(
+export const payOrder = apiThunk<OrderDTO, { orderId: string; paymentResult: PayOrderBody }>(
   'orderPay/pay',
   async ({ orderId, paymentResult }, { getState }) =>
     (
-      await axios.put(
+      await axios.put<OrderDTO>(
         `/api/orders/${orderId}/pay`,
         paymentResult,
         authConfig(getState, { json: true })
@@ -30,32 +39,38 @@ export const payOrder = apiThunk(
     ).data
 )
 
-export const deliverOrder = apiThunk(
+export const deliverOrder = apiThunk<OrderDTO, { _id: string }>(
   'orderDeliver/deliver',
   async (order, { getState }) =>
-    (await axios.put(`/api/orders/${order._id}/deliver`, {}, authConfig(getState))).data
+    (await axios.put<OrderDTO>(`/api/orders/${order._id}/deliver`, {}, authConfig(getState))).data
 )
 
-export const listMyOrders = apiThunk(
+export const listMyOrders = apiThunk<OrderDTO[]>(
   'myOrderList/load',
-  async (_, { getState }) => (await axios.get('/api/orders/myorders', authConfig(getState))).data
+  async (_, { getState }) =>
+    (await axios.get<OrderDTO[]>('/api/orders/myorders', authConfig(getState))).data
 )
 
-export const listOrders = apiThunk(
+export const listOrders = apiThunk<OrderWithUserName[]>(
   'orderList/load',
-  async (_, { getState }) => (await axios.get('/api/orders', authConfig(getState))).data
+  async (_, { getState }) =>
+    (await axios.get<OrderWithUserName[]>('/api/orders', authConfig(getState))).data
 )
 
 // ---------- Slices ----------
 
+export interface CreateOrderState extends RequestStatus {
+  order?: OrderDTO
+}
+
 const createOrderSlice = createSlice({
   name: 'createOrder',
-  initialState: {},
+  initialState: {} as CreateOrderState,
   reducers: {},
   extraReducers: (builder) => {
     builder
       .addCase(createOrder.pending, () => ({ loading: true }))
-      .addCase(createOrder.fulfilled, (state, { payload }) => ({
+      .addCase(createOrder.fulfilled, (_state, { payload }) => ({
         loading: false,
         success: true,
         order: payload,
@@ -64,14 +79,18 @@ const createOrderSlice = createSlice({
   },
 })
 
+export interface OrderDetailsState extends RequestStatus {
+  order?: OrderWithUser
+}
+
 const orderDetailsSlice = createSlice({
   name: 'orderDetails',
-  initialState: { loading: true, orderItems: [], shippingAddress: {} },
+  initialState: { loading: true } as OrderDetailsState,
   reducers: {},
   extraReducers: (builder) => {
     builder
       .addCase(getOrderDetails.pending, (state) => ({ ...state, loading: true }))
-      .addCase(getOrderDetails.fulfilled, (state, { payload }) => ({
+      .addCase(getOrderDetails.fulfilled, (_state, { payload }) => ({
         loading: false,
         order: payload,
       }))
@@ -81,7 +100,7 @@ const orderDetailsSlice = createSlice({
 
 const orderPaySlice = createSlice({
   name: 'orderPay',
-  initialState: {},
+  initialState: {} as RequestStatus,
   reducers: {
     orderPayReset: () => ({}),
   },
@@ -95,7 +114,7 @@ const orderPaySlice = createSlice({
 
 const orderDeliverSlice = createSlice({
   name: 'orderDeliver',
-  initialState: {},
+  initialState: {} as RequestStatus,
   reducers: {
     orderDeliverReset: () => ({}),
   },
@@ -107,14 +126,18 @@ const orderDeliverSlice = createSlice({
   },
 })
 
+export interface OrderListState<TOrder> extends RequestStatus {
+  orders?: TOrder[]
+}
+
 const myOrderListSlice = createSlice({
   name: 'myOrderList',
-  initialState: { orders: [] },
+  initialState: { orders: [] } as OrderListState<OrderDTO>,
   reducers: {},
   extraReducers: (builder) => {
     builder
       .addCase(listMyOrders.pending, () => ({ loading: true }))
-      .addCase(listMyOrders.fulfilled, (state, { payload }) => ({
+      .addCase(listMyOrders.fulfilled, (_state, { payload }) => ({
         loading: false,
         orders: payload,
       }))
@@ -125,12 +148,12 @@ const myOrderListSlice = createSlice({
 
 const orderListSlice = createSlice({
   name: 'orderList',
-  initialState: { orders: [] },
+  initialState: { orders: [] } as OrderListState<OrderWithUserName>,
   reducers: {},
   extraReducers: (builder) => {
     builder
       .addCase(listOrders.pending, () => ({ loading: true }))
-      .addCase(listOrders.fulfilled, (state, { payload }) => ({ loading: false, orders: payload }))
+      .addCase(listOrders.fulfilled, (_state, { payload }) => ({ loading: false, orders: payload }))
       .addCase(listOrders.rejected, failed)
   },
 })

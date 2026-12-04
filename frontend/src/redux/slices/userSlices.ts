@@ -2,69 +2,101 @@
 import { createSlice } from '@reduxjs/toolkit'
 import axios from 'axios'
 
+import type {
+  RequestStatus,
+  UpdateProfileBody,
+  UpdateUserBody,
+  UserInfo,
+  UserProfile,
+} from '../../types'
 import { apiThunk, authConfig, failed } from '../apiHelpers'
 import { signedOut } from '../sessionActions'
+import type { AppThunk } from '../store'
 
 const jsonConfig = { headers: { 'Content-Type': 'application/json' } }
 
 // ---------- Thunks ----------
 
-export const signin = apiThunk('userSignin/signin', async ({ email, password }) => {
-  const { data } = await axios.post('/api/users/signin', { email, password }, jsonConfig)
-  localStorage.setItem('userInfo', JSON.stringify(data))
-  return data
-})
-
-export const signup = apiThunk('userSignup/signup', async ({ name, email, password }) => {
-  const { data } = await axios.post('/api/users/', { name, email, password }, jsonConfig)
-  localStorage.setItem('userInfo', JSON.stringify(data))
-  return data
-})
-
-export const signout = () => (dispatch) => {
-  localStorage.removeItem('userInfo')
-  dispatch(signedOut())
-}
-
-/** `id` is a user id, or 'profile' for the signed-in user. */
-export const getUserDetails = apiThunk(
-  'userDetails/load',
-  async (id, { getState }) =>
-    (await axios.get(`/api/users/${id}`, authConfig(getState, { json: true }))).data
-)
-
-export const userUpdateProfile = apiThunk(
-  'userUpdateProfile/update',
-  async (user, { getState }) => {
-    const { data } = await axios.put('/api/users/profile', user, authConfig(getState, { json: true }))
+export const signin = apiThunk<UserInfo, { email: string; password: string }>(
+  'userSignin/signin',
+  async ({ email, password }) => {
+    const { data } = await axios.post<UserInfo>('/api/users/signin', { email, password }, jsonConfig)
     localStorage.setItem('userInfo', JSON.stringify(data))
     return data
   }
 )
 
-export const listUsers = apiThunk(
-  'userList/load',
-  async (_, { getState }) => (await axios.get('/api/users', authConfig(getState))).data
+export const signup = apiThunk<UserInfo, { name: string; email: string; password: string }>(
+  'userSignup/signup',
+  async ({ name, email, password }) => {
+    const { data } = await axios.post<UserInfo>('/api/users/', { name, email, password }, jsonConfig)
+    localStorage.setItem('userInfo', JSON.stringify(data))
+    return data
+  }
 )
 
-export const deleteUser = apiThunk('userDelete/delete', async (id, { getState }) => {
+export const signout = (): AppThunk => (dispatch) => {
+  localStorage.removeItem('userInfo')
+  dispatch(signedOut())
+}
+
+/** `id` is a user id, or 'profile' for the signed-in user. */
+export const getUserDetails = apiThunk<UserProfile, string>(
+  'userDetails/load',
+  async (id, { getState }) =>
+    (await axios.get<UserProfile>(`/api/users/${id}`, authConfig(getState, { json: true }))).data
+)
+
+export const userUpdateProfile = apiThunk<UserInfo, UpdateProfileBody>(
+  'userUpdateProfile/update',
+  async (user, { getState }) => {
+    const { data } = await axios.put<UserInfo>(
+      '/api/users/profile',
+      user,
+      authConfig(getState, { json: true })
+    )
+    localStorage.setItem('userInfo', JSON.stringify(data))
+    return data
+  }
+)
+
+export const listUsers = apiThunk<UserProfile[]>(
+  'userList/load',
+  async (_, { getState }) =>
+    (await axios.get<UserProfile[]>('/api/users', authConfig(getState))).data
+)
+
+export const deleteUser = apiThunk<void, string>('userDelete/delete', async (id, { getState }) => {
   await axios.delete(`/api/users/${id}`, authConfig(getState))
 })
 
-export const updateUser = apiThunk(
+export const updateUser = apiThunk<UserProfile, UpdateUserBody & { _id: string }>(
   'userUpdate/update',
   async (user, { getState }) =>
-    (await axios.put(`/api/users/${user._id}`, user, authConfig(getState, { json: true }))).data
+    (
+      await axios.put<UserProfile>(
+        `/api/users/${user._id}`,
+        user,
+        authConfig(getState, { json: true })
+      )
+    ).data
 )
 
 // ---------- Slices ----------
 
+export interface UserSigninState extends RequestStatus {
+  userInfo?: UserInfo | null
+}
+
 // Signing up and updating the profile also sign the user in with the returned details
-const signedIn = (state, { payload }) => ({ loading: false, userInfo: payload })
+const signedIn = (_state: unknown, { payload }: { payload: UserInfo }) => ({
+  loading: false,
+  userInfo: payload,
+})
 
 const userSigninSlice = createSlice({
   name: 'userSignin',
-  initialState: {},
+  initialState: {} as UserSigninState,
   reducers: {},
   extraReducers: (builder) => {
     builder
@@ -77,43 +109,55 @@ const userSigninSlice = createSlice({
   },
 })
 
+export interface UserSignupState extends RequestStatus {
+  userInfo?: UserInfo
+}
+
 const userSignupSlice = createSlice({
   name: 'userSignup',
-  initialState: {},
+  initialState: {} as UserSignupState,
   reducers: {},
   extraReducers: (builder) => {
     builder
       .addCase(signup.pending, () => ({ loading: true }))
-      .addCase(signup.fulfilled, (state, { payload }) => ({ loading: false, userInfo: payload }))
+      .addCase(signup.fulfilled, signedIn)
       .addCase(signup.rejected, failed)
   },
 })
 
+export interface UserDetailsState extends RequestStatus {
+  user?: UserProfile
+}
+
 const userDetailsSlice = createSlice({
   name: 'userDetails',
-  initialState: { user: {} },
+  initialState: {} as UserDetailsState,
   reducers: {},
   extraReducers: (builder) => {
     builder
       .addCase(getUserDetails.pending, (state) => ({ ...state, loading: true }))
-      .addCase(getUserDetails.fulfilled, (state, { payload }) => ({ loading: false, user: payload }))
+      .addCase(getUserDetails.fulfilled, (_state, { payload }) => ({ loading: false, user: payload }))
       .addCase(getUserDetails.rejected, failed)
       // An admin's edit returns the saved user, which becomes the details shown
-      .addCase(updateUser.fulfilled, (state, { payload }) => ({ loading: false, user: payload }))
-      .addCase(signedOut, () => ({ user: {} }))
+      .addCase(updateUser.fulfilled, (_state, { payload }) => ({ loading: false, user: payload }))
+      .addCase(signedOut, () => ({}))
   },
 })
 
+export interface UserUpdateProfileState extends RequestStatus {
+  userInfo?: UserInfo
+}
+
 const userUpdateProfileSlice = createSlice({
   name: 'userUpdateProfile',
-  initialState: {},
+  initialState: {} as UserUpdateProfileState,
   reducers: {
     userUpdateProfileReset: () => ({}),
   },
   extraReducers: (builder) => {
     builder
       .addCase(userUpdateProfile.pending, () => ({ loading: true }))
-      .addCase(userUpdateProfile.fulfilled, (state, { payload }) => ({
+      .addCase(userUpdateProfile.fulfilled, (_state, { payload }) => ({
         loading: false,
         success: true,
         userInfo: payload,
@@ -122,14 +166,18 @@ const userUpdateProfileSlice = createSlice({
   },
 })
 
+export interface UserListState extends RequestStatus {
+  users?: UserProfile[]
+}
+
 const userListSlice = createSlice({
   name: 'userList',
-  initialState: { users: [] },
+  initialState: { users: [] } as UserListState,
   reducers: {},
   extraReducers: (builder) => {
     builder
       .addCase(listUsers.pending, () => ({ loading: true }))
-      .addCase(listUsers.fulfilled, (state, { payload }) => ({ loading: false, users: payload }))
+      .addCase(listUsers.fulfilled, (_state, { payload }) => ({ loading: false, users: payload }))
       .addCase(listUsers.rejected, failed)
       .addCase(signedOut, () => ({ users: [] }))
   },
@@ -137,7 +185,7 @@ const userListSlice = createSlice({
 
 const userDeleteSlice = createSlice({
   name: 'userDelete',
-  initialState: {},
+  initialState: {} as RequestStatus,
   reducers: {},
   extraReducers: (builder) => {
     builder
@@ -149,9 +197,9 @@ const userDeleteSlice = createSlice({
 
 const userUpdateSlice = createSlice({
   name: 'userUpdate',
-  initialState: { user: {} },
+  initialState: {} as RequestStatus,
   reducers: {
-    userUpdateReset: () => ({ user: {} }),
+    userUpdateReset: () => ({}),
   },
   extraReducers: (builder) => {
     builder

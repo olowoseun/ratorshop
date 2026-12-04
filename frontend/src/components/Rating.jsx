@@ -1,7 +1,6 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 
-const Rating = ({ value, text, color }) => {
+const Rating = ({ value, text, color = '#D4AF37' }) => {
   return (
     <div className='rating'>
       <span>
@@ -22,16 +21,6 @@ const Rating = ({ value, text, color }) => {
       <span>{ text && text }</span>
     </div>
   )
-}
-
-Rating.defaultProps = {
-  color: '#D4AF37'
-}
-
-Rating.propTypes = {
-  value: PropTypes.number.isRequired,
-  text: PropTypes.string.isRequired,
-  color: PropTypes.string
 }
 
 export default Rating

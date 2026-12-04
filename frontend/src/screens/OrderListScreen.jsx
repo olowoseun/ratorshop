@@ -19,8 +19,12 @@ const OrderListScreen = () => {
   const { userInfo } = userSignin
 
   useEffect(() => {
-    if(userInfo && userInfo.isAdmin) return dispatch(listOrders())
-    navigate('/signin')
+    // An effect may only return a cleanup function, so don't return dispatch()'s promise
+    if(userInfo && userInfo.isAdmin) {
+      dispatch(listOrders())
+    } else {
+      navigate('/signin')
+    }
   }, [dispatch, navigate, userInfo])
 
   return (

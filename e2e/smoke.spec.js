@@ -56,3 +56,22 @@ test('admin can edit a product', async ({ page }) => {
   await expect(page).toHaveURL(/\/admin\/products$/)
   await expect(page.getByRole('cell', { name: 'iPhone 11 Pro (edited)' })).toBeVisible()
 })
+
+test('admin can open a user from the user list', async ({ page }) => {
+  // Regression: leaving the user list crashed the app because its effect returned a promise
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+
+  await page.goto('/signin')
+  await signIn(page, 'admin@example.com')
+  await expect(page.getByRole('button', { name: 'admin', exact: true })).toBeVisible()
+
+  await page.goto('/admin/users')
+  const row = page.getByRole('row', { name: /user1@example\.com/ })
+  await row.locator('a, button').filter({ has: page.locator('.fa-edit') }).click()
+
+  await expect(page).toHaveURL(/\/admin\/users\/[a-f0-9]{24}\/edit$/)
+  await expect(page.getByRole('heading', { name: 'Edit user' })).toBeVisible()
+  await expect(page.getByLabel('Email address')).toHaveValue('user1@example.com')
+  expect(errors).toEqual([])
+})

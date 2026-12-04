@@ -6,7 +6,7 @@ import { LinkContainer } from 'react-router-bootstrap'
 import Message from '../components/Message'
 import Loader from '../components/Loader'
 
-import { listOrders } from '../redux/actions/orderActions'
+import { listOrders } from '../redux/slices/orderSlices'
 
 const OrderListScreen = () => {
   const navigate = useNavigate()

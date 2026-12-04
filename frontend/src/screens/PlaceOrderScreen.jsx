@@ -4,7 +4,7 @@ import { Button, Card, Col, Image, ListGroup, Row } from 'react-bootstrap'
 import CheckoutSteps from '../components/CheckoutSteps'
 import { Link, useNavigate } from 'react-router-dom'
 import Message from '../components/Message'
-import { createOrder } from '../redux/actions/orderActions'
+import { createOrder } from '../redux/slices/orderSlices'
 
 const PlaceOrderScreen = () => {
   const navigate = useNavigate()

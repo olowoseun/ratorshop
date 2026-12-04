@@ -6,8 +6,13 @@ import axios from 'axios'
 import { PayPalButtons, PayPalScriptProvider } from '@paypal/react-paypal-js'
 import Message from '../components/Message'
 import Loader from '../components/Loader'
-import { deliverOrder, getOrderDetails, payOrder } from '../redux/actions/orderActions'
-import { ORDER_PAY_RESET, ORDER_DELIVER_RESET } from '../redux/constants/orderTypes'
+import {
+  deliverOrder,
+  getOrderDetails,
+  orderDeliverReset,
+  orderPayReset,
+  payOrder,
+} from '../redux/slices/orderSlices'
 
 const OrderScreen = () => {
   const navigate = useNavigate()
@@ -42,8 +47,8 @@ const OrderScreen = () => {
     }
 
     if(!order || successPay || successDeliver) {
-      dispatch({ type: ORDER_PAY_RESET})
-      dispatch({ type: ORDER_DELIVER_RESET})
+      dispatch(orderPayReset())
+      dispatch(orderDeliverReset())
       dispatch(getOrderDetails(orderId))
     }
   }, [orderId, dispatch, navigate, successPay, successDeliver, order, userInfo])
@@ -77,7 +82,7 @@ const OrderScreen = () => {
   // The capture result has the fields the API stores: id, status, update_time, payer.email_address
   const approvePayPalOrder = async (data, actions) => {
     const paymentResult = await actions.order.capture()
-    dispatch(payOrder(orderId, paymentResult))
+    dispatch(payOrder({ orderId, paymentResult }))
   }
 
   const deliverHandler = () => {

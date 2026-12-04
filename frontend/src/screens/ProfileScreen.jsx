@@ -8,7 +8,7 @@ import {
   userUpdateProfile,
   userUpdateProfileReset,
 } from '../redux/slices/userSlices'
-import { listMyOrders } from '../redux/actions/orderActions'
+import { listMyOrders } from '../redux/slices/orderSlices'
 import Message from '../components/Message'
 import Loader from '../components/Loader'
 

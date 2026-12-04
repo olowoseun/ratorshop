@@ -150,7 +150,10 @@ const updateUser = asyncHandler<IdParams, UserProfile, UpdateUserBody>(async (re
 
   user.name = req.body.name || user.name
   user.email = req.body.email || user.email
-  user.isAdmin = req.body.isAdmin || user.isAdmin
+  // `||` would ignore `false`, so an admin could never be demoted
+  if (typeof req.body.isAdmin === 'boolean') {
+    user.isAdmin = req.body.isAdmin
+  }
 
   const updatedUser = await user.save()
   res.json(toProfile(updatedUser))

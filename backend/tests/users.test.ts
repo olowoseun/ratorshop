@@ -72,6 +72,24 @@ describe('users API', () => {
     expect(res.status).toBe(401)
   })
 
+  it('lets an admin demote another admin', async () => {
+    const admin = await createUser({ isAdmin: true })
+    const other = await createUser({ isAdmin: true, email: 'other-admin@test.dev' })
+
+    const demoted = await api()
+      .put(`/api/users/${other.user._id}`)
+      .set(auth(admin.token))
+      .send({ isAdmin: false })
+    expect(demoted.status).toBe(200)
+    expect(demoted.body.isAdmin).toBe(false)
+
+    const unchanged = await api()
+      .put(`/api/users/${admin.user._id}`)
+      .set(auth(admin.token))
+      .send({ name: 'Still Admin' })
+    expect(unchanged.body).toMatchObject({ name: 'Still Admin', isAdmin: true })
+  })
+
   it('restricts admin routes to admins', async () => {
     const { token } = await createUser()
     expect((await api().get('/api/users').set(auth(token))).status).toBe(401)

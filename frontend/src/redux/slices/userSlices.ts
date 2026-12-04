@@ -74,9 +74,12 @@ export const listUsers = apiThunk<UserProfile[]>(
     (await axios.get<UserProfile[]>('/api/users', authConfig(getState))).data
 )
 
-export const deleteUser = apiThunk<void, string>('userDelete/delete', async (id, { getState }) => {
-  await axios.delete(`/api/users/${id}`, authConfig(getState))
-})
+export const deleteUser = apiThunk<undefined, string>(
+  'userDelete/delete',
+  async (id, { getState }) => {
+    await axios.delete(`/api/users/${id}`, authConfig(getState))
+  }
+)
 
 export const updateUser = apiThunk<UserProfile, UpdateUserBody & { _id: string }>(
   'userUpdate/update',

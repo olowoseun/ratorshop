@@ -19,7 +19,7 @@ const HomeScreen = () => {
   const { loading, error, products = [], pages, page } = productList
 
   useEffect(() => {
-    dispatch(loadProducts({ keyword, pageNumber }))
+    void dispatch(loadProducts({ keyword, pageNumber }))
   }, [dispatch, keyword, pageNumber])
 
   return (

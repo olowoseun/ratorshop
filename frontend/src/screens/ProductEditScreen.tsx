@@ -143,7 +143,7 @@ const ProductEditScreen = () => {
                 id="image-file"
                 label="Choose file"
                 custom
-                onChange={uploadFileHandler}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => void uploadFileHandler(e)}
               ></Form.File>
               {uploading && <Loader />}
               {uploadError && <Message variant="danger">{uploadError}</Message>}

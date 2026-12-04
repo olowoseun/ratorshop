@@ -39,7 +39,7 @@ const ProductScreen = () => {
       setComment('')
       dispatch(productCreateReviewReset())
     }
-    dispatch(getProductDetails(productId))
+    void dispatch(getProductDetails(productId))
   }, [dispatch, productId, successProductReview])
 
   const addToCartHandler = () => {
@@ -48,7 +48,7 @@ const ProductScreen = () => {
 
   const submitHandler = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    dispatch(createProductReview({ productId, review: { rating, comment } }))
+    void dispatch(createProductReview({ productId, review: { rating, comment } }))
   }
 
   return (

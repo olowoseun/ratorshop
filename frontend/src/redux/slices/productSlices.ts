@@ -15,9 +15,8 @@ import { apiThunk, authConfig, failed } from '../apiHelpers'
 
 export const loadProducts = apiThunk<
   ProductListResponse,
-  { keyword?: string; pageNumber?: string | number } | void
->('productList/load', async (arg) => {
-  const { keyword = '', pageNumber = '' } = arg ?? {}
+  { keyword?: string; pageNumber?: string | number }
+>('productList/load', async ({ keyword = '', pageNumber = '' }) => {
   return (
     await axios.get<ProductListResponse>(
       `/api/products?keyword=${encodeURIComponent(keyword)}&pageNumber=${pageNumber}`
@@ -35,7 +34,7 @@ export const getProductDetails = apiThunk<ProductDTO, string>(
   async (id) => (await axios.get<ProductDTO>(`/api/products/${id}`)).data
 )
 
-export const deleteProduct = apiThunk<void, string>(
+export const deleteProduct = apiThunk<undefined, string>(
   'productDelete/delete',
   async (id, { getState }) => {
     await axios.delete(`/api/products/${id}`, authConfig(getState))
@@ -60,7 +59,7 @@ export const updateProduct = apiThunk<ProductDTO, UpdateProductBody & { _id: str
     ).data
 )
 
-export const createProductReview = apiThunk<void, { productId: string; review: ReviewBody }>(
+export const createProductReview = apiThunk<undefined, { productId: string; review: ReviewBody }>(
   'productCreateReview/create',
   async ({ productId, review }, { getState }) => {
     await axios.post(

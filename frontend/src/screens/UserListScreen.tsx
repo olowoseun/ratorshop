@@ -24,14 +24,14 @@ const UserListScreen = () => {
   useEffect(() => {
     // An effect may only return a cleanup function, so don't return dispatch()'s promise
     if (userInfo?.isAdmin) {
-      dispatch(listUsers())
+      void dispatch(listUsers())
     } else {
       navigate('/signin')
     }
   }, [dispatch, navigate, successDelete, userInfo])
 
   const deleteHandler = (id: string) => {
-    if (window.confirm('Are you sure?')) dispatch(deleteUser(id))
+    if (window.confirm('Are you sure?')) void dispatch(deleteUser(id))
   }
 
   return (

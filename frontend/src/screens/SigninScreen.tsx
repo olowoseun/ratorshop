@@ -29,7 +29,7 @@ const SigninScreen = () => {
 
   const submitHandler = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    dispatch(signin({ email, password }))
+    void dispatch(signin({ email, password }))
   }
 
   return (

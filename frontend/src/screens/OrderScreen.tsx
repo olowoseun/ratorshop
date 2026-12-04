@@ -89,7 +89,13 @@ const OrderScreen = () => {
       id: capture.id,
       status: capture.status,
       update_time: capture.update_time,
-      payer: { email_address: capture.payer?.email_address },
+      payer: {
+        email_address:
+          capture.payment_source?.paypal?.email_address ??
+          // Deprecated, but card payments may still only report the email here
+          // eslint-disable-next-line @typescript-eslint/no-deprecated
+          capture.payer?.email_address,
+      },
     }
     await dispatch(payOrder({ orderId, paymentResult }))
   }

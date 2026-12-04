@@ -36,7 +36,7 @@ const SignupScreen = () => {
       setMessage('Passwords do not match')
       return
     }
-    dispatch(signup({ name, email, password }))
+    void dispatch(signup({ name, email, password }))
   }
 
   return (

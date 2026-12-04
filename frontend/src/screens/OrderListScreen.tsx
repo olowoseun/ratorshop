@@ -22,7 +22,7 @@ const OrderListScreen = () => {
   useEffect(() => {
     // An effect may only return a cleanup function, so don't return dispatch()'s promise
     if (userInfo?.isAdmin) {
-      dispatch(listOrders())
+      void dispatch(listOrders())
     } else {
       navigate('/signin')
     }

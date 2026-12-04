@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { LinkContainer } from 'react-router-bootstrap'
 import { Container, Nav, Navbar, NavDropdown } from 'react-bootstrap'
 
-import { signout } from "../redux/actions/userActions"
+import { signout } from '../redux/slices/userSlices'
 import SearchBox from './SearchBox'
 
 const Header = () => {

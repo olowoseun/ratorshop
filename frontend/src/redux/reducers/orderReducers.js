@@ -1,4 +1,5 @@
 import * as types from '../constants/orderTypes'
+import { signedOut } from '../sessionActions'
 
 export const creareOrderReducer = (state = {}, action) => {
   switch(action.type) {
@@ -65,6 +66,7 @@ export const myOrderListReducer = (state = { orders: [] }, action) => {
     case types.MY_ORDER_LIST_FAIL:
       return { loading: false, error: action.payload }
     case types.MY_ORDER_LIST_RESET:
+    case signedOut.type:
       return { orders: [] }
     default:
       return state

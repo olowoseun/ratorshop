@@ -1,6 +1,8 @@
 import { createSlice } from '@reduxjs/toolkit'
 import axios from 'axios'
 
+import { signedOut } from '../sessionActions'
+
 const initialState = { cartItems: [], shippingAddress: {}, paymentMethod: '' }
 
 const cartSlice = createSlice({
@@ -25,11 +27,13 @@ const cartSlice = createSlice({
     paymentMethodSaved(state, action) {
       state.paymentMethod = action.payload
     },
-    cartReset: () => initialState,
+  },
+  extraReducers: (builder) => {
+    builder.addCase(signedOut, () => initialState)
   },
 })
 
-export const { cartItemAdded, cartItemRemoved, shippingAddressSaved, paymentMethodSaved, cartReset } =
+export const { cartItemAdded, cartItemRemoved, shippingAddressSaved, paymentMethodSaved } =
   cartSlice.actions
 
 export default cartSlice.reducer

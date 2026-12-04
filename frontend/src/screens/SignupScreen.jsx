@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button, Form, Row, Col } from 'react-bootstrap'
-import { signup } from '../redux/actions/userActions'
+import { signup } from '../redux/slices/userSlices'
 import FormContainer from '../components/FormContainer'
 import Message from '../components/Message'
 import Loader from '../components/Loader'
@@ -33,7 +33,7 @@ const SignupScreen = () => {
   const submitHandler = e => {
     e.preventDefault()
     if(password !== confirmPassword) return setMessage('Password do not match')
-    dispatch(signup(name, email, password))
+    dispatch(signup({ name, email, password }))
   }
 
   return (

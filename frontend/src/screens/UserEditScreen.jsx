@@ -2,8 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Button, Form } from 'react-bootstrap'
-import { getUserDetails, updateUser } from '../redux/actions/userActions'
-import { USER_UPDATE_RESET } from '../redux/constants/userTypes'
+import { getUserDetails, updateUser, userUpdateReset } from '../redux/slices/userSlices'
 import FormContainer from '../components/FormContainer'
 import Message from '../components/Message'
 import Loader from '../components/Loader'
@@ -27,7 +26,7 @@ const UserEditScreen = () => {
 
   useEffect(() => {
     if(successUpdate) {
-      dispatch({ type: USER_UPDATE_RESET })
+      dispatch(userUpdateReset())
       navigate('/admin/users')
     } else {
       if(!user.name || user._id !== userId) {

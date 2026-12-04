@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button, Form, Row, Col } from 'react-bootstrap'
-import { signin } from '../redux/actions/userActions'
+import { signin } from '../redux/slices/userSlices'
 import FormContainer from '../components/FormContainer'
 import Message from '../components/Message'
 import Loader from '../components/Loader'
@@ -29,7 +29,7 @@ const SigninScreen = () => {
 
   const submitHandler = e => {
     e.preventDefault()
-    dispatch(signin(email, password))
+    dispatch(signin({ email, password }))
   }
 
   return (

@@ -3,9 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { Button, Form, Row, Col, Table } from 'react-bootstrap'
 import { LinkContainer } from 'react-router-bootstrap'
-import { getUserDetails, userUpdateProfile } from '../redux/actions/userActions'
+import {
+  getUserDetails,
+  userUpdateProfile,
+  userUpdateProfileReset,
+} from '../redux/slices/userSlices'
 import { listMyOrders } from '../redux/actions/orderActions'
-import { USER_UPDATE_PROFILE_RESET } from '../redux/constants/userTypes'
 import Message from '../components/Message'
 import Loader from '../components/Loader'
 
@@ -39,7 +42,7 @@ const ProfileScreen = () => {
     }
 
     if(!user || !user.name || success) {
-      dispatch({ type: USER_UPDATE_PROFILE_RESET })
+      dispatch(userUpdateProfileReset())
       dispatch(getUserDetails('profile'))
       dispatch(listMyOrders())
     } 

@@ -6,7 +6,7 @@ import { LinkContainer } from 'react-router-bootstrap'
 import Message from '../components/Message'
 import Loader from '../components/Loader'
 
-import { listUsers, deleteUser } from '../redux/actions/userActions'
+import { listUsers, deleteUser } from '../redux/slices/userSlices'
 
 const UserListScreen = () => {
   const navigate = useNavigate()

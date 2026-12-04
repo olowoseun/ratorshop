@@ -19,11 +19,7 @@
     // Request and response shapes shared with the API (backend/types/api.ts)
     "paths": {
       "@api": ["../backend/types/api.ts"]
-    },
-
-    // Temporary while files are converted; set to false once every file is .ts/.tsx
-    "allowJs": true,
-    "checkJs": false
+    }
   },
   "include": ["src"]
 }

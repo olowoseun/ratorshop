@@ -66,7 +66,10 @@ export interface CreateOrderState extends RequestStatus {
 const createOrderSlice = createSlice({
   name: 'createOrder',
   initialState: {} as CreateOrderState,
-  reducers: {},
+  reducers: {
+    // Cleared once the new order is shown, so the next checkout starts fresh
+    createOrderReset: () => ({}),
+  },
   extraReducers: (builder) => {
     builder
       .addCase(createOrder.pending, () => ({ loading: true }))
@@ -158,6 +161,7 @@ const orderListSlice = createSlice({
   },
 })
 
+export const { createOrderReset } = createOrderSlice.actions
 export const { orderPayReset } = orderPaySlice.actions
 export const { orderDeliverReset } = orderDeliverSlice.actions
 

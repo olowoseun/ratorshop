@@ -38,7 +38,7 @@ describe('products API', () => {
     const { user } = await createUser({ isAdmin: true })
     const [first] = await seedProducts(user)
     if (!first) throw new Error('no seeded products')
-    const ok = await api().get(`/api/products/${first._id}`)
+    const ok = await api().get(`/api/products/${first._id.toString()}`)
     expect(ok.status).toBe(200)
     expect(ok.body.name).toBe(first.name)
 
@@ -90,18 +90,18 @@ describe('products API', () => {
     const { token } = await createUser()
 
     const first = await api()
-      .post(`/api/products/${product._id}/reviews`)
+      .post(`/api/products/${product._id.toString()}/reviews`)
       .set(auth(token))
       .send({ rating: 4, comment: 'Good' })
     expect(first.status).toBe(201)
 
     const again = await api()
-      .post(`/api/products/${product._id}/reviews`)
+      .post(`/api/products/${product._id.toString()}/reviews`)
       .set(auth(token))
       .send({ rating: 5, comment: 'Again' })
     expect(again.status).toBe(400)
 
-    const res = await api().get(`/api/products/${product._id}`)
+    const res = await api().get(`/api/products/${product._id.toString()}`)
     expect(res.body.numReviews).toBe(1)
     expect(res.body.rating).toBe(4)
   })

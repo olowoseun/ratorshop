@@ -27,7 +27,7 @@ const importData = async (): Promise<void> => {
     console.log(`Data imported!`.green.inverse)
     process.exit()
   } catch (e: unknown) {
-    console.error(`${String(e)}`.red.inverse)
+    console.error(String(e).red.inverse)
     process.exit(1)
   }
 }
@@ -41,7 +41,7 @@ const destroyData = async (): Promise<void> => {
     console.log(`Data destroyed!`.red.inverse)
     process.exit()
   } catch (e: unknown) {
-    console.error(`${String(e)}`.red.inverse)
+    console.error(String(e).red.inverse)
     process.exit(1)
   }
 }

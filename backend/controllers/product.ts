@@ -1,4 +1,3 @@
-import type { ParamsDictionary } from 'express-serve-static-core'
 import asyncHandler from 'express-async-handler'
 
 import { getAuthUser } from '../middleware/auth.js'
@@ -140,7 +139,7 @@ const createProductReview = asyncHandler<IdParams, MessageResponse, ReviewBody>(
 // @desc Get top rated products
 // @route GET /api/products/top
 // @access Public
-const getTopProducts = asyncHandler<ParamsDictionary>(async (req, res) => {
+const getTopProducts = asyncHandler(async (req, res) => {
   const products = await Product.find({}).sort('-rating').limit(3)
   res.json(products)
 })

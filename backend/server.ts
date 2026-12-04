@@ -1,6 +1,6 @@
 // Load .env before any other module reads process.env
 import 'dotenv/config'
-import 'colors'
+import colors from 'colors'
 
 import app from './app.js'
 import connectDB from './config/db.js'
@@ -11,5 +11,5 @@ void connectDB()
 const PORT = env.port
 
 app.listen(PORT, () => {
-  console.log(`Server running in ${env.nodeEnv} mode on port ${PORT}`.yellow.bold)
+  console.log(colors.yellow.bold(`Server running in ${env.nodeEnv} mode on port ${PORT}`))
 })

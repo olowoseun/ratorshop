@@ -48,7 +48,10 @@ const requireAuth = asyncHandler(async (req, res, next) => {
 })
 
 const isAdmin: RequestHandler = (req, res, next) => {
-  if (req.user?.isAdmin) return next()
+  if (req.user?.isAdmin) {
+    next()
+    return
+  }
   res.status(401)
   throw new Error('Not authorised as an admin')
 }

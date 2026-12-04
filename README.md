@@ -64,6 +64,18 @@ npm run client
 
 The frontend is available at [http://localhost:3000](http://localhost:3000), and its `/api` requests are proxied to the backend on `PORT` from the root `.env`.
 
+## Run in production
+
+Build both parts, then start the compiled server with `NODE_ENV=production`. It serves the API and the built frontend on `PORT`:
+
+```bash
+npm run build:server
+npm run build --prefix frontend
+NODE_ENV=production npm start
+```
+
+On Heroku, `heroku-postbuild` runs both builds and the `Procfile` starts `backend/dist/server.js`.
+
 ## Optional: load sample data
 
 With `MONGO_URI` and `SEED_USER_PASSWORD` configured in the root `.env`, run this from the repository root to load the sample users and products:
@@ -88,21 +100,46 @@ These are development-only credentials; do not use them in a deployed environmen
 
 Run these from the repository root unless noted otherwise:
 
-| Command                           | Description                                                                    |
-| --------------------------------- | ------------------------------------------------------------------------------ |
-| `npm run dev`                     | Start the backend and frontend together                                        |
-| `npm run server`                  | Start only the backend, restarting on changes (`tsx watch`)                    |
-| `npm run client`                  | Start only the frontend                                                        |
-| `npm run build --prefix frontend` | Build the frontend for production                                              |
-| `npm run build:server`            | Compile the backend TypeScript to `backend/dist`                               |
-| `npm start`                       | Run the compiled backend (`backend/dist/server.js`)                            |
-| `npm run typecheck`               | Type-check the backend, tests included                                         |
-| `npm test`                        | Run the backend API tests (in-memory MongoDB, no `.env` needed)                |
-| `npm run test:e2e`                | Run the browser smoke tests (run `npx playwright install chromium` once first) |
-| `npm run lint --prefix frontend`  | Lint the frontend                                                              |
-| `npm run format`                  | Format files with Prettier                                                     |
-| `npm run data:import`             | Replace database users, products, and orders with sample data                  |
-| `npm run data:destroy`            | Delete all users, products, and orders in the configured database              |
+| Command                               | Description                                                                    |
+| ------------------------------------- | ------------------------------------------------------------------------------ |
+| `npm run dev`                         | Start the backend and frontend together                                        |
+| `npm run server`                      | Start only the backend, restarting on changes (`tsx watch`)                    |
+| `npm run client`                      | Start only the frontend                                                        |
+| `npm run build --prefix frontend`     | Build the frontend for production                                              |
+| `npm run build:server`                | Compile the backend TypeScript to `backend/dist`                               |
+| `npm start`                           | Run the compiled backend (`backend/dist/server.js`)                            |
+| `npm run typecheck`                   | Type-check the backend, tests included                                         |
+| `npm run typecheck --prefix frontend` | Type-check the frontend                                                        |
+| `npm test`                            | Run the backend API tests (in-memory MongoDB, no `.env` needed)                |
+| `npm run test:e2e`                    | Run the browser smoke tests (run `npx playwright install chromium` once first) |
+| `npm run lint`                        | Lint the backend and tooling                                                   |
+| `npm run lint --prefix frontend`      | Lint the frontend                                                              |
+| `npm run format`                      | Format files with Prettier                                                     |
+| `npm run format:check`                | Check formatting without changing files                                        |
+| `npm run data:import`                 | Replace database users, products, and orders with sample data                  |
+| `npm run data:destroy`                | Delete all users, products, and orders in the configured database              |
+
+## Checks and CI
+
+The backend and frontend are written in strict TypeScript and linted with typescript-eslint's `strict-type-checked` rules. Both use TypeScript 6.0, the newest version typescript-eslint supports.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and every push to `main`:
+
+- **checks:** `format:check`, then typecheck and lint for both packages, the backend tests and both builds
+- **e2e:** the Playwright tests in Chromium; when they fail, the report and traces are uploaded as an artifact
+
+To run the same checks locally before pushing:
+
+```bash
+npm run format:check
+npm run typecheck && npm run typecheck --prefix frontend
+npm run lint && npm run lint --prefix frontend
+npm test
+npm run build:server && npm run build --prefix frontend
+npm run test:e2e
+```
+
+`npm run test:e2e` starts its own backend and frontend on ports 5055 and 3055. If a Vite dev server for this project is already running, stop it first: Vite allows only one dev server per project.
 
 ## Troubleshooting
 

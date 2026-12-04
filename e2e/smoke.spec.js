@@ -46,7 +46,10 @@ test('admin can edit a product', async ({ page }) => {
 
   await page.goto('/admin/products')
   const row = page.getByRole('row', { name: /iPhone 11 Pro 256GB Memory/ })
-  await row.locator('a, button').filter({ has: page.locator('.fa-edit') }).click()
+  await row
+    .locator('a, button')
+    .filter({ has: page.locator('.fa-edit') })
+    .click()
 
   await expect(page.getByRole('heading', { name: 'Edit product' })).toBeVisible()
   await expect(page.getByLabel('Name')).toHaveValue('iPhone 11 Pro 256GB Memory')
@@ -68,7 +71,10 @@ test('admin can open a user from the user list', async ({ page }) => {
 
   await page.goto('/admin/users')
   const row = page.getByRole('row', { name: /user1@example\.com/ })
-  await row.locator('a, button').filter({ has: page.locator('.fa-edit') }).click()
+  await row
+    .locator('a, button')
+    .filter({ has: page.locator('.fa-edit') })
+    .click()
 
   await expect(page).toHaveURL(/\/admin\/users\/[a-f0-9]{24}\/edit$/)
   await expect(page.getByRole('heading', { name: 'Edit user' })).toBeVisible()

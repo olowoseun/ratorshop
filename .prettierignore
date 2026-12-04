@@ -5,3 +5,5 @@ uploads
 package-lock.json
 coverage
 backend/dist
+# Third-party, minified
+frontend/src/*bootstrap.min.css

@@ -20,7 +20,11 @@ const jsonConfig = { headers: { 'Content-Type': 'application/json' } }
 export const signin = apiThunk<UserInfo, { email: string; password: string }>(
   'userSignin/signin',
   async ({ email, password }) => {
-    const { data } = await axios.post<UserInfo>('/api/users/signin', { email, password }, jsonConfig)
+    const { data } = await axios.post<UserInfo>(
+      '/api/users/signin',
+      { email, password },
+      jsonConfig
+    )
     localStorage.setItem('userInfo', JSON.stringify(data))
     return data
   }
@@ -29,7 +33,11 @@ export const signin = apiThunk<UserInfo, { email: string; password: string }>(
 export const signup = apiThunk<UserInfo, { name: string; email: string; password: string }>(
   'userSignup/signup',
   async ({ name, email, password }) => {
-    const { data } = await axios.post<UserInfo>('/api/users/', { name, email, password }, jsonConfig)
+    const { data } = await axios.post<UserInfo>(
+      '/api/users/',
+      { name, email, password },
+      jsonConfig
+    )
     localStorage.setItem('userInfo', JSON.stringify(data))
     return data
   }
@@ -136,7 +144,10 @@ const userDetailsSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(getUserDetails.pending, (state) => ({ ...state, loading: true }))
-      .addCase(getUserDetails.fulfilled, (_state, { payload }) => ({ loading: false, user: payload }))
+      .addCase(getUserDetails.fulfilled, (_state, { payload }) => ({
+        loading: false,
+        user: payload,
+      }))
       .addCase(getUserDetails.rejected, failed)
       // An admin's edit returns the saved user, which becomes the details shown
       .addCase(updateUser.fulfilled, (_state, { payload }) => ({ loading: false, user: payload }))

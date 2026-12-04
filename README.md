@@ -88,21 +88,21 @@ These are development-only credentials; do not use them in a deployed environmen
 
 Run these from the repository root unless noted otherwise:
 
-| Command                           | Description                                                       |
-| --------------------------------- | ----------------------------------------------------------------- |
-| `npm run dev`                     | Start the backend and frontend together                           |
-| `npm run server`                  | Start only the backend, restarting on changes (`tsx watch`)       |
-| `npm run client`                  | Start only the frontend                                           |
-| `npm run build --prefix frontend` | Build the frontend for production                                 |
-| `npm run build:server`            | Compile the backend TypeScript to `backend/dist`                  |
-| `npm start`                       | Run the compiled backend (`backend/dist/server.js`)               |
-| `npm run typecheck`               | Type-check the backend, tests included                            |
-| `npm test`                        | Run the backend API tests (in-memory MongoDB, no `.env` needed)   |
+| Command                           | Description                                                                    |
+| --------------------------------- | ------------------------------------------------------------------------------ |
+| `npm run dev`                     | Start the backend and frontend together                                        |
+| `npm run server`                  | Start only the backend, restarting on changes (`tsx watch`)                    |
+| `npm run client`                  | Start only the frontend                                                        |
+| `npm run build --prefix frontend` | Build the frontend for production                                              |
+| `npm run build:server`            | Compile the backend TypeScript to `backend/dist`                               |
+| `npm start`                       | Run the compiled backend (`backend/dist/server.js`)                            |
+| `npm run typecheck`               | Type-check the backend, tests included                                         |
+| `npm test`                        | Run the backend API tests (in-memory MongoDB, no `.env` needed)                |
 | `npm run test:e2e`                | Run the browser smoke tests (run `npx playwright install chromium` once first) |
-| `npm run lint --prefix frontend`  | Lint the frontend                                                 |
-| `npm run format`                  | Format files with Prettier                                        |
-| `npm run data:import`             | Replace database users, products, and orders with sample data     |
-| `npm run data:destroy`            | Delete all users, products, and orders in the configured database |
+| `npm run lint --prefix frontend`  | Lint the frontend                                                              |
+| `npm run format`                  | Format files with Prettier                                                     |
+| `npm run data:import`             | Replace database users, products, and orders with sample data                  |
+| `npm run data:destroy`            | Delete all users, products, and orders in the configured database              |
 
 ## Troubleshooting
 

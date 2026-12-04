@@ -9,6 +9,10 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    resolve: {
+      // Shared API types (see tsconfig.json paths)
+      alias: { '@api': path.resolve(import.meta.dirname, '../backend/types/api.ts') },
+    },
     server: {
       port: 3000,
       proxy: {

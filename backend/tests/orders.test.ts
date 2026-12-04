@@ -4,6 +4,7 @@ import { api, auth, createUser, seedProducts } from './helpers.js'
 async function placeOrder() {
   const admin = await createUser({ isAdmin: true })
   const [product] = await seedProducts(admin.user)
+  if (!product) throw new Error('no seeded products')
   const shopper = await createUser()
   const body = {
     orderItems: [

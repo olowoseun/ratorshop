@@ -5,12 +5,10 @@ import { api } from './helpers.js'
 
 describe('misc routes', () => {
   it('rejects non-image uploads with an error message', async () => {
-    const res = await api()
-      .post('/api/uploads')
-      .attach('image', Buffer.from('not an image'), {
-        filename: 'notes.txt',
-        contentType: 'text/plain',
-      })
+    const res = await api().post('/api/uploads').attach('image', Buffer.from('not an image'), {
+      filename: 'notes.txt',
+      contentType: 'text/plain',
+    })
     expect(res.status).toBe(500)
     expect(res.body.message).toBe('Images only')
   })
@@ -33,6 +31,12 @@ describe('misc routes', () => {
     } finally {
       await fs.rm(stored, { force: true })
     }
+  })
+
+  it('responds 400 when no image is attached', async () => {
+    const res = await api().post('/api/uploads')
+    expect(res.status).toBe(400)
+    expect(res.body.message).toBe('No image uploaded')
   })
 
   it('returns 404 JSON for unknown API routes', async () => {

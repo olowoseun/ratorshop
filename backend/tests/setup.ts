@@ -5,7 +5,7 @@ import { MongoMemoryServer } from 'mongodb-memory-server'
 process.env.JWT_SECRET = 'test-secret'
 process.env.NODE_ENV = 'test'
 
-let mongo
+let mongo: MongoMemoryServer | undefined
 
 beforeAll(async () => {
   mongo = await MongoMemoryServer.create()
@@ -13,7 +13,9 @@ beforeAll(async () => {
 })
 
 afterEach(async () => {
-  const collections = await mongoose.connection.db.collections()
+  const db = mongoose.connection.db
+  if (!db) return
+  const collections = await db.collections()
   await Promise.all(collections.map((c) => c.deleteMany({})))
 })
 

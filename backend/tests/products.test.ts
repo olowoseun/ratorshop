@@ -24,6 +24,7 @@ describe('products API', () => {
   it('returns product details and 404 for an unknown id', async () => {
     const { user } = await createUser({ isAdmin: true })
     const [first] = await seedProducts(user)
+    if (!first) throw new Error('no seeded products')
     const ok = await api().get(`/api/products/${first._id}`)
     expect(ok.status).toBe(200)
     expect(ok.body.name).toBe(first.name)
@@ -47,18 +48,15 @@ describe('products API', () => {
     expect(created.status).toBe(201)
 
     const id = created.body._id
-    const updated = await api()
-      .put(`/api/products/${id}`)
-      .set(auth(token))
-      .send({
-        name: 'Edited',
-        price: 10,
-        description: 'd',
-        image: '/x.jpg',
-        brand: 'b',
-        category: 'c',
-        countInStock: 3,
-      })
+    const updated = await api().put(`/api/products/${id}`).set(auth(token)).send({
+      name: 'Edited',
+      price: 10,
+      description: 'd',
+      image: '/x.jpg',
+      brand: 'b',
+      category: 'c',
+      countInStock: 3,
+    })
     expect(updated.status).toBe(200)
     expect(updated.body).toMatchObject({ name: 'Edited', price: 10, countInStock: 3 })
 
@@ -75,6 +73,7 @@ describe('products API', () => {
   it('adds a review once per user and updates the rating', async () => {
     const admin = await createUser({ isAdmin: true })
     const [product] = await seedProducts(admin.user)
+    if (!product) throw new Error('no seeded products')
     const { token } = await createUser()
 
     const first = await api()

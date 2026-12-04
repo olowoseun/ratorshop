@@ -20,6 +20,7 @@ describe('User model', () => {
     await user.save()
 
     const fresh = await User.findById(user._id)
+    if (!fresh) throw new Error('user was not saved')
     expect(await fresh.matchPassword('secret123')).toBe(true)
   })
 })

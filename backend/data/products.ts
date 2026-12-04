@@ -76,6 +76,77 @@ const products: ProductSeed[] = [
     rating: 4,
     numReviews: 12,
   },
+  {
+    name: 'The Pragmatic Weekend Coder',
+    image: '/images/sample.jpg',
+    description:
+      'A practical guide to building small software projects in your spare time, from first idea to a working release.',
+    brand: 'Northwind Press',
+    category: 'Books',
+    price: 34.99,
+    countInStock: 15,
+    rating: 4.5,
+    numReviews: 8,
+  },
+  {
+    name: 'Field Guide to Garden Birds',
+    image: '/images/sample.jpg',
+    description:
+      'An illustrated pocket guide to the 120 birds you are most likely to see in parks and gardens, with notes on calls and nesting.',
+    brand: 'Harbor Books',
+    category: 'Books',
+    price: 18.5,
+    countInStock: 9,
+    rating: 4,
+    numReviews: 5,
+  },
+  {
+    name: 'Cast Iron Skillet 26cm',
+    image: '/images/sample.jpg',
+    description:
+      'A pre-seasoned cast iron pan that holds heat evenly, for searing, baking and cooking over a campfire.',
+    brand: 'Hearthline',
+    category: 'Home & Kitchen',
+    price: 42,
+    countInStock: 12,
+    rating: 4.5,
+    numReviews: 21,
+  },
+  {
+    name: 'Pour-Over Coffee Set',
+    image: '/images/sample.jpg',
+    description:
+      'A glass carafe and reusable stainless steel filter for brewing up to four cups of pour-over coffee.',
+    brand: 'Hearthline',
+    category: 'Home & Kitchen',
+    price: 27.99,
+    countInStock: 0,
+    rating: 3.5,
+    numReviews: 6,
+  },
+  {
+    name: 'Trail Running Shoes',
+    image: '/images/sample.jpg',
+    description:
+      'Lightweight running shoes with a grippy outsole and a cushioned midsole for rocky and muddy trails.',
+    brand: 'Brightpeak',
+    category: 'Sports',
+    price: 119.99,
+    countInStock: 6,
+    rating: 4,
+    numReviews: 14,
+  },
+  {
+    name: 'Non-Slip Yoga Mat 6mm',
+    image: '/images/sample.jpg',
+    description: 'A 6mm cushioned mat with a non-slip surface on both sides and a carrying strap.',
+    brand: 'Brightpeak',
+    category: 'Sports',
+    price: 24.99,
+    countInStock: 20,
+    rating: 3,
+    numReviews: 4,
+  },
 ]
 
 export default products

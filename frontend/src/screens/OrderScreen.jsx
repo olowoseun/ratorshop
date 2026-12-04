@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Button, Card, Col, Image, ListGroup, Row } from 'react-bootstrap'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import axios from 'axios'
 import { PayPalButtons, PayPalScriptProvider } from '@paypal/react-paypal-js'
 import Message from '../components/Message'
@@ -9,8 +9,9 @@ import Loader from '../components/Loader'
 import { deliverOrder, getOrderDetails, payOrder } from '../redux/actions/orderActions'
 import { ORDER_PAY_RESET, ORDER_DELIVER_RESET } from '../redux/constants/orderTypes'
 
-const OrderScreen = ({ history, match }) => {
-  const orderId = match.params.id
+const OrderScreen = () => {
+  const navigate = useNavigate()
+  const { id: orderId } = useParams()
   const dispatch = useDispatch()
 
   const [paypalClientId, setPaypalClientId] = useState(null)
@@ -37,14 +38,17 @@ const OrderScreen = ({ history, match }) => {
   }
   
   useEffect(() => {
-    if(!userInfo) return history.push('/signin')
+    if(!userInfo) {
+      navigate('/signin')
+      return
+    }
 
     if(!order || successPay || successDeliver) {
       dispatch({ type: ORDER_PAY_RESET})
       dispatch({ type: ORDER_DELIVER_RESET})
       dispatch(getOrderDetails(orderId))
     }
-  }, [orderId, dispatch, history, successPay, successDeliver, order, userInfo])
+  }, [orderId, dispatch, navigate, successPay, successDeliver, order, userInfo])
 
   // The PayPal client id is only needed to pay, so fetch it once an unpaid order is shown
   const needsPayPal = Boolean(order && !order.isPaid)

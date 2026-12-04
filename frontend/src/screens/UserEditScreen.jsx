@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Button, Form } from 'react-bootstrap'
 import { getUserDetails, updateUser } from '../redux/actions/userActions'
 import { USER_UPDATE_RESET } from '../redux/constants/userTypes'
@@ -8,8 +8,9 @@ import FormContainer from '../components/FormContainer'
 import Message from '../components/Message'
 import Loader from '../components/Loader'
 
-const UserEditScreen = ({ history, match }) => {
-  const userId = match.params.id
+const UserEditScreen = () => {
+  const navigate = useNavigate()
+  const { id: userId } = useParams()
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -27,7 +28,7 @@ const UserEditScreen = ({ history, match }) => {
   useEffect(() => {
     if(successUpdate) {
       dispatch({ type: USER_UPDATE_RESET })
-      history.push('/admin/users')
+      navigate('/admin/users')
     } else {
       if(!user.name || user._id !== userId) {
       dispatch(getUserDetails(userId))
@@ -37,7 +38,7 @@ const UserEditScreen = ({ history, match }) => {
       setIsAdmin(user.isAdmin)
     }
 
-  }, [dispatch, history, successUpdate, user, userId])
+  }, [dispatch, navigate, successUpdate, user, userId])
 
   const submitHandler = e => {
     e.preventDefault()

@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { Button, Table } from 'react-bootstrap'
 import { LinkContainer } from 'react-router-bootstrap'
@@ -7,7 +8,8 @@ import Loader from '../components/Loader'
 
 import { listUsers, deleteUser } from '../redux/actions/userActions'
 
-const UserListScreen = ({ history }) => {
+const UserListScreen = () => {
+  const navigate = useNavigate()
   const dispatch = useDispatch()
 
   const userList = useSelector(state => state.userList)
@@ -21,8 +23,8 @@ const UserListScreen = ({ history }) => {
 
   useEffect(() => {
     if(userInfo && userInfo.isAdmin) return dispatch(listUsers())
-    history.push('/signin')
-  }, [dispatch, history, successDelete, userInfo])
+    navigate('/signin')
+  }, [dispatch, navigate, successDelete, userInfo])
 
   const deleteHandler = id => {
     if(window.confirm('Are you sure?'))

@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { Button, Table } from 'react-bootstrap'
 import { LinkContainer } from 'react-router-bootstrap'
@@ -7,7 +8,8 @@ import Loader from '../components/Loader'
 
 import { listOrders } from '../redux/actions/orderActions'
 
-const OrderListScreen = ({ history }) => {
+const OrderListScreen = () => {
+  const navigate = useNavigate()
   const dispatch = useDispatch()
 
   const orderList = useSelector(state => state.orderList)
@@ -18,8 +20,8 @@ const OrderListScreen = ({ history }) => {
 
   useEffect(() => {
     if(userInfo && userInfo.isAdmin) return dispatch(listOrders())
-    history.push('/signin')
-  }, [dispatch, history, userInfo])
+    navigate('/signin')
+  }, [dispatch, navigate, userInfo])
 
   return (
     <>
@@ -58,7 +60,7 @@ const OrderListScreen = ({ history }) => {
                 )}
               </td>
               <td>
-                <LinkContainer to={`/orders/${order._id}/edit`}>
+                <LinkContainer to={`/orders/${order._id}`}>
                   <Button variant='dark' className='btn-sm'>
                     Details
                   </Button>

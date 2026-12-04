@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Col, Row } from 'react-bootstrap'
-import { Link } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import Product from '../components/Product'
 import { loadProducts } from '../redux/actions/productActions'
 import Loader from '../components/Loader'
@@ -10,9 +10,8 @@ import Paginate from '../components/Paginate'
 import ProductCarousel from '../components/ProductCarousel'
 import Meta from '../components/Meta'
 
-const HomeScreen = ({ match }) => {
-  const keyword = match.params.keyword
-  const pageNumber = match.params.pageNumber || 1
+const HomeScreen = () => {
+  const { keyword, pageNumber = 1 } = useParams()
 
   const dispatch = useDispatch()
 

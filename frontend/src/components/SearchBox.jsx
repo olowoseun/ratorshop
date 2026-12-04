@@ -1,14 +1,16 @@
 import React, { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Button, Form } from 'react-bootstrap'
 
-const SearchBox = ({ history }) => {
+const SearchBox = () => {
+  const navigate = useNavigate()
   const [keyword, setKeyword] = useState('')
 
   const submitHandler = e => {
     e.preventDefault()
 
-    if(keyword.trim()) return history.push(`/search/${keyword}`)
-    history.push('/')
+    if(keyword.trim()) return navigate(`/search/${keyword}`)
+    navigate('/')
   }
   return (
     <Form onSubmit={submitHandler} inline>

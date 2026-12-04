@@ -2,11 +2,12 @@ import React, { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Button, Card, Col, Image, ListGroup, Row } from 'react-bootstrap'
 import CheckoutSteps from '../components/CheckoutSteps'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import Message from '../components/Message'
 import { createOrder } from '../redux/actions/orderActions'
 
-const PlaceOrderScreen = ({ history }) => {
+const PlaceOrderScreen = () => {
+  const navigate = useNavigate()
   const dispatch = useDispatch()
   const cart = useSelector(state => state.cart)
 
@@ -26,10 +27,10 @@ const PlaceOrderScreen = ({ history }) => {
 
   useEffect(() => {
     if(success) {
-      history.push(`/orders/${order._id}`)
+      navigate(`/orders/${order._id}`)
     }
     // eslint-disable-next-line
-  }, [history, success])
+  }, [navigate, success])
 
   const placeorderHandler = () => {
     dispatch(createOrder({

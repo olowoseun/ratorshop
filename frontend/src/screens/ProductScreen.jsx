@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Button, Row, Col, Image, ListGroup, Card, Form } from 'react-bootstrap'
 import { useDispatch, useSelector } from 'react-redux'
 import Rating from '../components/Rating'
@@ -9,7 +9,9 @@ import Loader from '../components/Loader'
 import Message from '../components/Message'
 import Meta from '../components/Meta'
 
-const ProductScreen = ({ history, match }) => {
+const ProductScreen = () => {
+  const navigate = useNavigate()
+  const { id: productId } = useParams()
   const [qty, setQty] = useState(1)
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
@@ -32,16 +34,16 @@ const ProductScreen = ({ history, match }) => {
       setComment('')
       dispatch({ type: PRODUCT_CREATE_REVIEW_RESET})
     }
-    dispatch(getProductDetails(match.params.id))
-  }, [ dispatch, match, successProductReview ])
+    dispatch(getProductDetails(productId))
+  }, [ dispatch, productId, successProductReview ])
 
   const addToCartHandler = () => {
-    history.push(`/cart/${match.params.id}?qty=${qty}`)
+    navigate(`/cart/${productId}?qty=${qty}`)
   }
 
   const submitHandler = e => {
     e.preventDefault()
-    dispatch(createProductReview(match.params.id, {
+    dispatch(createProductReview(productId, {
       rating,
       comment
     }))

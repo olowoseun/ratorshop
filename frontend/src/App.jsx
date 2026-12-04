@@ -1,5 +1,5 @@
 import React from 'react'
-import { BrowserRouter as Router, Route, Switch } from 'react-router-dom'
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom'
 import { Container } from 'react-bootstrap'
 import Header from './components/Header'
 import Footer from './components/Footer'
@@ -21,31 +21,31 @@ import OrderListScreen from './screens/OrderListScreen'
 
 const App = () => {
   return (
-    <Router>
+    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Header />
       <main>
         <Container className="py-3">
-          <Switch>
-            <Route path='/orders/:id' component={OrderScreen} />
-            <Route path='/placeorder' component={PlaceOrderScreen} />
-            <Route path='/payment' component={PaymentScreen} />
-            <Route path='/shipping' component={ShippingScreen} />
-            <Route path='/signin' component={SigninScreen} />
-            <Route path='/signup' component={SignupScreen} />
-            <Route path='/profile' component={ProfileScreen} />
-            <Route path='/products/:id' component={ProductScreen} />
-            <Route path='/cart/:id?' component={CartScreen} />
-            <Route path='/admin/users/:id/edit' component={UserEditScreen} />
-            <Route path='/admin/users' component={UserListScreen} />
-            <Route path='/admin/products/:id/edit' component={ProductEditScreen} />
-            <Route exact path='/admin/products' component={ProductListScreen} />
-            <Route exact path='/admin/products/:pageNumber' component={ProductListScreen} />
-            <Route path='/admin/orders' component={OrderListScreen} />
-            <Route exact path='/search/:keyword' component={HomeScreen} />
-            <Route exact path='/page/:pageNumber' component={HomeScreen} />
-            <Route exact path='/search/:keyword/page/:pageNumber' component={HomeScreen} />
-            <Route exact path='/' component={HomeScreen} />
-          </Switch>
+          <Routes>
+            <Route path='/orders/:id' element={<OrderScreen />} />
+            <Route path='/placeorder' element={<PlaceOrderScreen />} />
+            <Route path='/payment' element={<PaymentScreen />} />
+            <Route path='/shipping' element={<ShippingScreen />} />
+            <Route path='/signin' element={<SigninScreen />} />
+            <Route path='/signup' element={<SignupScreen />} />
+            <Route path='/profile' element={<ProfileScreen />} />
+            <Route path='/products/:id' element={<ProductScreen />} />
+            <Route path='/cart/:id?' element={<CartScreen />} />
+            <Route path='/admin/users/:id/edit' element={<UserEditScreen />} />
+            <Route path='/admin/users' element={<UserListScreen />} />
+            <Route path='/admin/products/:id/edit' element={<ProductEditScreen />} />
+            <Route path='/admin/products' element={<ProductListScreen />} />
+            <Route path='/admin/products/:pageNumber' element={<ProductListScreen />} />
+            <Route path='/admin/orders' element={<OrderListScreen />} />
+            <Route path='/search/:keyword' element={<HomeScreen />} />
+            <Route path='/page/:pageNumber' element={<HomeScreen />} />
+            <Route path='/search/:keyword/page/:pageNumber' element={<HomeScreen />} />
+            <Route path='/' element={<HomeScreen />} />
+          </Routes>
         </Container>
       </main>
      <Footer />

@@ -1,26 +1,29 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { Button, Col, Form } from 'react-bootstrap'
 import { savePaymentMethod } from '../redux/actions/cartActions'
 import FormContainer from '../components/FormContainer'
 import CheckoutSteps from '../components/CheckoutSteps'
 
-const PaymentScreen = ({ history }) => {
+const PaymentScreen = () => {
+  const navigate = useNavigate()
   const dispatch = useDispatch()
 
   const cart = useSelector(state => state.cart)
   const { shippingAddress } = cart
 
-  if(!shippingAddress) {
-    history.push('/shipping')
-  }
+  // Navigating has to happen in an effect, not while rendering
+  useEffect(() => {
+    if(!shippingAddress) navigate('/shipping')
+  }, [navigate, shippingAddress])
 
   const [paymentMethod, setPaymentMethod] = useState('PayPal')
 
   const submitHandler = e => {
     e.preventDefault()
     dispatch(savePaymentMethod(paymentMethod))
-    history.push('/placeorder')
+    navigate('/placeorder')
   }
 
   return (

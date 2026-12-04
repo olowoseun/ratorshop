@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { Button, Table, Row, Col } from 'react-bootstrap'
 import { LinkContainer } from 'react-router-bootstrap'
@@ -13,8 +14,9 @@ import {
 import { PRODUCT_CREATE_RESET } from '../redux/constants/productTypes'
 import Paginate from '../components/Paginate'
 
-const ProductListScreen = ({ history, match }) => {
-  const pageNumber = match.params.pageNumber || 1
+const ProductListScreen = () => {
+  const navigate = useNavigate()
+  const pageNumber = useParams().pageNumber || 1
 
   const dispatch = useDispatch()
 
@@ -33,14 +35,14 @@ const ProductListScreen = ({ history, match }) => {
   useEffect(() => {
     dispatch({ type: PRODUCT_CREATE_RESET })
     if(!userInfo.isAdmin) {
-      history.push('/signin')
+      navigate('/signin')
     }
     if(successCreate) {
-      history.push(`/admin/products/${createdProduct._id}/edit`)
+      navigate(`/admin/products/${createdProduct._id}/edit`)
     } else {
       dispatch(loadProducts('', pageNumber))
     }
-  }, [dispatch, history, userInfo, successDelete, successCreate, createdProduct, pageNumber])
+  }, [dispatch, navigate, userInfo, successDelete, successCreate, createdProduct, pageNumber])
 
   const createProductHandler = _ => {
     dispatch(createProduct())

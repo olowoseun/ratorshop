@@ -1,11 +1,13 @@
 import React, { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { Button, Form } from 'react-bootstrap'
 import { saveShippingAddress } from '../redux/actions/cartActions'
 import FormContainer from '../components/FormContainer'
 import CheckoutSteps from '../components/CheckoutSteps'
 
-const ShippingScreen = ({ history }) => {
+const ShippingScreen = () => {
+  const navigate = useNavigate()
   const dispatch = useDispatch()
 
   const cart = useSelector(state => state.cart)
@@ -19,7 +21,7 @@ const ShippingScreen = ({ history }) => {
   const submitHandler = e => {
     e.preventDefault()
     dispatch(saveShippingAddress({ address, city, postalCode, country }))
-    history.push('/payment')
+    navigate('/payment')
   }
 
   return (

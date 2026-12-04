@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button, Form, Row, Col } from 'react-bootstrap'
 import { signup } from '../redux/actions/userActions'
 import FormContainer from '../components/FormContainer'
 import Message from '../components/Message'
 import Loader from '../components/Loader'
 
-const SignupScreen = ({ history, location }) => {
+const SignupScreen = () => {
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -18,13 +20,15 @@ const SignupScreen = ({ history, location }) => {
   const userSignup = useSelector(state => state.userSignup)
   const { loading, error, userInfo } = userSignup
 
-  const redirect = location.search ? location.search.split('=')[1] :  '/'
+  // ?redirect=shipping means /shipping. Router 6 would resolve a bare 'shipping' against the
+  // current route (/signin/shipping), so make the path absolute.
+  const redirect = `/${(searchParams.get('redirect') || '').replace(/^\/+/, '')}`
 
   useEffect(() => {
     if(userInfo) {
-      history.push(redirect)
+      navigate(redirect)
     }
-  }, [history, userInfo, redirect])
+  }, [navigate, userInfo, redirect])
 
   const submitHandler = e => {
     e.preventDefault()

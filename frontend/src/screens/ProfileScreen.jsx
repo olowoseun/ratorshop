@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { Button, Form, Row, Col, Table } from 'react-bootstrap'
 import { LinkContainer } from 'react-router-bootstrap'
@@ -9,7 +10,8 @@ import Message from '../components/Message'
 import Loader from '../components/Loader'
 
 
-const ProfileScreen = ({ history }) => {
+const ProfileScreen = () => {
+  const navigate = useNavigate()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -31,7 +33,10 @@ const ProfileScreen = ({ history }) => {
   const { loading: loadingOrders, error: errorOrders, orders } = myOrderList
 
   useEffect(() => {
-    if(!userInfo) return history.push('/signin')
+    if(!userInfo) {
+      navigate('/signin')
+      return
+    }
 
     if(!user || !user.name || success) {
       dispatch({ type: USER_UPDATE_PROFILE_RESET })
@@ -40,7 +45,7 @@ const ProfileScreen = ({ history }) => {
     } 
     setName(user.name)
     setEmail(user.email)
-  }, [dispatch, history, userInfo, user, success])
+  }, [dispatch, navigate, userInfo, user, success])
 
   const submitHandler = e => {
     e.preventDefault()

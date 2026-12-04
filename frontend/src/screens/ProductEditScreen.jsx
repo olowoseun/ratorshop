@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import axios from 'axios'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Button, Form } from 'react-bootstrap'
 import { getProductDetails, updateProduct } from '../redux/actions/productActions'
 import { PRODUCT_UPDATE_RESET } from '../redux/constants/productTypes'
@@ -9,8 +9,9 @@ import FormContainer from '../components/FormContainer'
 import Message from '../components/Message'
 import Loader from '../components/Loader'
 
-const ProductEditScreen = ({ history, match }) => {
-  const productId = match.params.id
+const ProductEditScreen = () => {
+  const navigate = useNavigate()
+  const { id: productId } = useParams()
 
   const [name, setName] = useState('')
   const [price, setPrice] = useState(0)
@@ -32,7 +33,7 @@ const ProductEditScreen = ({ history, match }) => {
   useEffect(() => {
     if(successUpdate) {
       dispatch({ type: PRODUCT_UPDATE_RESET })
-      history.push('/admin/products')
+      navigate('/admin/products')
     } else {
       if(!product.name || product._id !== productId) {
         dispatch(getProductDetails(productId))
@@ -47,7 +48,7 @@ const ProductEditScreen = ({ history, match }) => {
       setCountInStock(product.countInStock)
     }
 
-  }, [dispatch, history, product, productId, successUpdate])
+  }, [dispatch, navigate, product, productId, successUpdate])
 
   const submitHandler = e => {
     e.preventDefault()

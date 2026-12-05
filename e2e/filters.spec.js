@@ -146,3 +146,29 @@ test('on a phone the filters open from a button', async ({ page }) => {
   await expect(productNames(page)).toHaveCount(2)
   await expect(filtersButton).toHaveText('Filters (1)')
 })
+
+test('the layout buttons switch between a list, 3 and 4 columns, and are remembered', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  // The page keeps its heading for screen readers, without showing it
+  await expect(page.getByRole('heading', { name: 'Products', level: 1 })).toHaveClass(/sr-only/)
+
+  const layout = page.getByRole('radiogroup', { name: 'Product layout' })
+  const option = (name) => layout.getByRole('radio', { name })
+  await expect(option('4 columns')).toHaveAttribute('aria-checked', 'true')
+
+  for (const name of ['List view', '3 columns', '4 columns', 'List view']) {
+    await option(name).click()
+    await expect(option(name)).toHaveAttribute('aria-checked', 'true')
+    await expect(productNames(page)).toHaveCount(10)
+  }
+
+  // Clicking the chosen button again keeps it chosen
+  await option('List view').click()
+  await expect(option('List view')).toHaveAttribute('aria-checked', 'true')
+
+  await page.reload()
+  await expect(option('List view')).toHaveAttribute('aria-checked', 'true')
+})

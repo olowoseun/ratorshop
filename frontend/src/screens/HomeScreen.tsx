@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, SlidersHorizontal } from 'lucide-react'
+import { ArrowLeft, Columns3, Columns4, Rows3, SlidersHorizontal } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -13,7 +13,9 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { cn } from '@/lib/utils'
 import { pageTitle } from '@/lib/typography'
 import Loader from '../components/Loader'
 import Message from '../components/Message'
@@ -28,7 +30,37 @@ import type { ProductSort } from '../types'
 import { SORT_OPTIONS, toSearchParams } from '../utils/productFilters'
 import { useProductFilters } from '../utils/useProductFilters'
 
+type ProductLayout = 'list' | '3' | '4'
+
+const LAYOUT_KEY = 'productLayout'
+
+/** The grid at each layout. Phones and tablets get fewer columns whatever is chosen. */
+const GRID_CLASSES: Record<ProductLayout, string> = {
+  list: 'grid-cols-1 gap-3',
+  '3': 'grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3',
+  '4': 'grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
+}
+
+const isProductLayout = (value: string | null): value is ProductLayout =>
+  value === 'list' || value === '3' || value === '4'
+
+/** The chosen layout, remembered on this device (a display choice, so not in the URL) */
+const useProductLayout = () => {
+  const [layout, setLayout] = useState<ProductLayout>(() => {
+    const saved = localStorage.getItem(LAYOUT_KEY)
+    return isProductLayout(saved) ? saved : '4'
+  })
+  const choose = (value: string) => {
+    // Clicking the chosen button again sends '': keep the current layout
+    if (!isProductLayout(value)) return
+    setLayout(value)
+    localStorage.setItem(LAYOUT_KEY, value)
+  }
+  return [layout, choose] as const
+}
+
 const HomeScreen = () => {
+  const [layout, setLayout] = useProductLayout()
   const { filters, setFilters, clearFilters, activeFilterCount } = useProductFilters()
   const { keyword } = filters
   const narrowed = Boolean(keyword) || activeFilterCount > 0
@@ -69,7 +101,8 @@ const HomeScreen = () => {
       )}
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
-        <h1 className={`${pageTitle} mr-auto w-full sm:w-auto`}>
+        {/* Only a search shows a title; otherwise the heading is for screen readers */}
+        <h1 className={keyword ? `${pageTitle} mr-auto w-full sm:w-auto` : 'sr-only'}>
           {keyword ? `Results for “${keyword}”` : 'Products'}
         </h1>
         {isMobile && (
@@ -91,7 +124,24 @@ const HomeScreen = () => {
             </SheetContent>
           </Sheet>
         )}
-        <div className="ml-auto flex items-center gap-2 sm:ml-0">
+        <ToggleGroup
+          type="single"
+          aria-label="Product layout"
+          value={layout}
+          onValueChange={setLayout}
+          className="ml-auto hidden lg:flex"
+        >
+          <ToggleGroupItem value="list" aria-label="List view" title="List view">
+            <Rows3 />
+          </ToggleGroupItem>
+          <ToggleGroupItem value="3" aria-label="3 columns" title="3 columns">
+            <Columns3 />
+          </ToggleGroupItem>
+          <ToggleGroupItem value="4" aria-label="4 columns" title="4 columns">
+            <Columns4 />
+          </ToggleGroupItem>
+        </ToggleGroup>
+        <div className={cn('ml-auto flex items-center gap-2', keyword ? 'sm:ml-0' : 'lg:ml-0')}>
           <Label htmlFor="sort" className="whitespace-nowrap text-muted-foreground">
             Sort by
           </Label>
@@ -142,10 +192,10 @@ const HomeScreen = () => {
               <p className="m-0 mb-4 text-sm text-muted-foreground" aria-live="polite">
                 {count === 1 ? '1 product' : `${String(count ?? products.length)} products`}
               </p>
-              <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+              <ul className={cn('m-0 grid list-none p-0', GRID_CLASSES[layout])}>
                 {products.map((product) => (
                   <li key={product._id}>
-                    <Product product={product} />
+                    <Product product={product} layout={layout === 'list' ? 'list' : 'grid'} />
                   </li>
                 ))}
               </ul>

@@ -1,15 +1,15 @@
 import React, { type ReactNode } from 'react'
-import { Container, Col, Row } from 'react-bootstrap'
 
+import { Card, CardContent } from '@/components/ui/card'
+
+/** A narrow card for forms: wide forms are harder to fill in. The page around it is full width. */
 const FormContainer = ({ children }: { children: ReactNode }) => {
   return (
-    <Container>
-      <Row className="justify-content-md-center">
-        <Col xs={12} md={6}>
-          {children}
-        </Col>
-      </Row>
-    </Container>
+    <div className="mx-auto w-full max-w-lg">
+      <Card>
+        <CardContent>{children}</CardContent>
+      </Card>
+    </div>
   )
 }
 

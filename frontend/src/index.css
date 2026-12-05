@@ -23,6 +23,12 @@
 @source "./components/Header.tsx";
 @source "./components/Footer.tsx";
 @source "./components/SearchBox.tsx";
+@source "./components/Message.tsx";
+@source "./components/Loader.tsx";
+@source "./components/FormContainer.tsx";
+@source "./components/Rating.tsx";
+@source "./components/Paginate.tsx";
+@source "./components/CheckoutSteps.tsx";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -165,10 +171,6 @@ h1 {
 h2 {
   font-size: 1.4rem;
   padding: 0.5rem 0;
-}
-
-.rating span {
-  margin: 0.025rem;
 }
 
 /* Carousel */

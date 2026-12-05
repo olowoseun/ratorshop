@@ -1,4 +1,5 @@
 import React from 'react'
+import { Star, StarHalf } from 'lucide-react'
 
 interface RatingProps {
   /** 0 to 5, in halves */
@@ -7,25 +8,29 @@ interface RatingProps {
   color?: string
 }
 
-/** Font Awesome class for star `position` (1 to 5): full, half or empty. */
-const starClass = (value: number, position: number): string =>
-  value >= position
-    ? 'fas fa-star'
-    : value >= position - 0.5
-      ? 'fas fa-star-half-alt'
-      : 'far fa-star'
+/** Star `position` (1 to 5) for `value`: full, half or empty */
+const starFill = (value: number, position: number): 'full' | 'half' | 'empty' =>
+  value >= position ? 'full' : value >= position - 0.5 ? 'half' : 'empty'
 
 const Rating = ({ value, text, color = '#D4AF37' }: RatingProps) => {
   return (
-    <div className="rating">
+    <span className="inline-flex items-center gap-2">
       <span className="sr-only">Rated {value} out of 5</span>
-      {[1, 2, 3, 4, 5].map((position) => (
-        <span key={position} aria-hidden="true">
-          <i style={{ color }} className={starClass(value, position)}></i>
-        </span>
-      ))}
-      <span>{text && text}</span>
-    </div>
+      <span className="inline-flex items-center gap-0.5" style={{ color }} aria-hidden="true">
+        {[1, 2, 3, 4, 5].map((position) => {
+          const fill = starFill(value, position)
+          return (
+            <span key={position} className="relative inline-flex">
+              <Star className="size-4" fill={fill === 'full' ? 'currentColor' : 'none'} />
+              {fill === 'half' && (
+                <StarHalf className="absolute inset-0 size-4" fill="currentColor" />
+              )}
+            </span>
+          )
+        })}
+      </span>
+      {text && <span className="text-sm text-muted-foreground">{text}</span>}
+    </span>
   )
 }
 

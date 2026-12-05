@@ -1,15 +1,12 @@
 import React from 'react'
-import { Spinner } from 'react-bootstrap'
+import { Loader2 } from 'lucide-react'
 
 const Loader = () => {
   return (
-    <Spinner
-      animation="border"
-      role="status"
-      style={{ width: '100px', height: '100px', margin: 'auto', display: 'block' }}
-    >
+    <div role="status" className="flex w-full justify-center py-10">
+      <Loader2 className="size-10 animate-spin text-muted-foreground" aria-hidden="true" />
       <span className="sr-only">Loading...</span>
-    </Spinner>
+    </div>
   )
 }
 

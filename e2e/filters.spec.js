@@ -113,7 +113,7 @@ test('shopper filters by price, rating and stock, and sorts', async ({ page }) =
 test('pagination and search keep the filters; old search links still work', async ({ page }) => {
   await page.goto('/?sort=price_desc')
   await expect(productNames(page)).toHaveCount(10)
-  await page.locator('.pagination').getByRole('link', { name: '2' }).click()
+  await page.getByRole('navigation', { name: 'Pagination' }).getByRole('link', { name: '2', exact: true }).click()
   await expect(page).toHaveURL(/\?sort=price_desc&page=2$/)
   await expect(productNames(page)).toHaveText([
     'Non-Slip Yoga Mat 6mm',

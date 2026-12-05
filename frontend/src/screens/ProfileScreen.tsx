@@ -1,7 +1,19 @@
 import React, { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Button, Form, Row, Col, Table } from 'react-bootstrap'
-import { LinkContainer } from 'react-router-bootstrap'
+import { Link, useNavigate } from 'react-router-dom'
+
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { sectionTitle } from '@/lib/typography'
+import Field from '../components/Field'
 import {
   getUserDetails,
   userUpdateProfile,
@@ -65,108 +77,124 @@ const ProfileScreen = () => {
   }
 
   return (
-    <Row>
-      <Col md={3}>
-        <h2>User profile</h2>
-        {message && <Message variant="danger">{message}</Message>}
-        {error && <Message variant="danger">{error}</Message>}
-        {updateError && <Message variant="danger">{updateError}</Message>}
-        {updated && <Message variant="success">Profile updated</Message>}
-        {loading && <Loader />}
-        <Form onSubmit={submitHandler}>
-          <Form.Group controlId="name">
-            <Form.Label>Name</Form.Label>
-            <Form.Control
-              type="text"
+    <div className="grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
+      <Card className="gap-4 self-start">
+        <CardHeader>
+          <CardTitle>
+            <h1 className={sectionTitle}>User profile</h1>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {message && <Message variant="danger">{message}</Message>}
+          {error && <Message variant="danger">{error}</Message>}
+          {updateError && <Message variant="danger">{updateError}</Message>}
+          {updated && <Message variant="success">Profile updated</Message>}
+          {loading && <Loader />}
+          <form onSubmit={submitHandler} className="m-0 grid gap-4">
+            <Field
+              id="name"
+              label="Name"
+              autoComplete="name"
               placeholder="Enter name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-            ></Form.Control>
-          </Form.Group>
-          <Form.Group controlId="email">
-            <Form.Label>Email address</Form.Label>
-            <Form.Control
+            />
+            <Field
+              id="email"
+              label="Email address"
               type="email"
-              placeholder="Enter email"
+              autoComplete="email"
+              placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-            ></Form.Control>
-          </Form.Group>
-          <Form.Group controlId="password">
-            <Form.Label>Password</Form.Label>
-            <Form.Control
+            />
+            <Field
+              id="password"
+              label="Password"
               type="password"
-              placeholder="Enter password"
+              autoComplete="new-password"
+              placeholder="Leave blank to keep it"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-            ></Form.Control>
-          </Form.Group>
-          <Form.Group controlId="confirmPassword">
-            <Form.Label>Confirm password</Form.Label>
-            <Form.Control
+            />
+            <Field
+              id="confirmPassword"
+              label="Confirm password"
               type="password"
+              autoComplete="new-password"
               placeholder="Confirm password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-            ></Form.Control>
-          </Form.Group>
-          <Button type="submit" variant="primary">
-            Update
-          </Button>
-        </Form>
-      </Col>
-      <Col md={9}>
-        <h2>My orders</h2>
-        {loadingOrders ? (
-          <Loader />
-        ) : errorOrders ? (
-          <Message variant="danger">{errorOrders}</Message>
-        ) : (
-          <Table striped bordered hover responsive className="table-sm">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>DATE</th>
-                <th>TOTAL</th>
-                <th>PAID</th>
-                <th>DELIVERED</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map((order) => (
-                <tr key={order._id}>
-                  <td>{order._id}</td>
-                  <td>{order.createdAt.substring(0, 10)}</td>
-                  <td>{formatPrice(order.totalPrice)}</td>
-                  <td>
-                    {order.isPaid ? (
-                      order.paidAt?.substring(0, 10)
-                    ) : (
-                      <i className="fas fa-times" style={{ color: 'red' }}></i>
-                    )}
-                  </td>
-                  <td>
-                    {order.isDelivered ? (
-                      order.deliveredAt?.substring(0, 10)
-                    ) : (
-                      <i className="fas fa-times" style={{ color: 'red' }}></i>
-                    )}
-                  </td>
-                  <td>
-                    <LinkContainer to={`/orders/${order._id}`}>
-                      <Button variant="dark" className="btn-sm">
-                        Details
+            />
+            <Button type="submit" className="mt-2 w-full">
+              Update
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card className="min-w-0 gap-4 self-start">
+        <CardHeader>
+          <CardTitle>
+            <h2 className={sectionTitle}>My orders</h2>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {loadingOrders ? (
+            <Loader />
+          ) : errorOrders ? (
+            <Message variant="danger">{errorOrders}</Message>
+          ) : orders.length === 0 ? (
+            <p className="m-0 text-sm text-muted-foreground">You have no orders yet.</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>ID</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead className="text-right">Total</TableHead>
+                  <TableHead>Paid</TableHead>
+                  <TableHead>Delivered</TableHead>
+                  <TableHead>
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {orders.map((order) => (
+                  <TableRow key={order._id}>
+                    <TableCell className="font-mono text-xs">{order._id}</TableCell>
+                    <TableCell>{order.createdAt.substring(0, 10)}</TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      ${formatPrice(order.totalPrice)}
+                    </TableCell>
+                    <TableCell>
+                      {order.isPaid ? (
+                        <Badge variant="secondary">{order.paidAt?.substring(0, 10)}</Badge>
+                      ) : (
+                        <Badge variant="destructive">Not paid</Badge>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {order.isDelivered ? (
+                        <Badge variant="secondary">{order.deliveredAt?.substring(0, 10)}</Badge>
+                      ) : (
+                        <Badge variant="outline">Not delivered</Badge>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button asChild variant="outline" size="sm">
+                        <Link to={`/orders/${order._id}`}>Details</Link>
                       </Button>
-                    </LinkContainer>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        )}
-      </Col>
-    </Row>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   )
 }
 

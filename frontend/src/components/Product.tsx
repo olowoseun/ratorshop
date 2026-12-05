@@ -1,28 +1,37 @@
 import React from 'react'
-import { Card } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 
+import { Card } from '@/components/ui/card'
 import type { ProductDTO } from '../types'
 import { formatPrice } from '../utils/prices'
 import Rating from './Rating'
 
 const Product = ({ product }: { product: ProductDTO }) => {
+  const to = `/products/${product._id}`
   return (
-    <Card className="my-3 p-3 rounded">
-      <Link to={`/products/${product._id}`}>
-        <Card.Img src={product.image} variant="top" />
+    <Card className="group h-full gap-0 overflow-hidden py-0 transition hover:-translate-y-0.5 hover:shadow-md">
+      {/* The name below is the link for keyboards and screen readers */}
+      <Link to={to} tabIndex={-1} aria-hidden="true" className="block overflow-hidden bg-white">
+        <img
+          src={product.image}
+          alt=""
+          className="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+        />
       </Link>
-      <Card.Body>
-        <Link to={`/products/${product._id}`}>
-          <Card.Title as="div">
-            <strong>{product.name}</strong>
-          </Card.Title>
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        <Link
+          to={to}
+          className="font-medium text-foreground no-underline hover:text-foreground hover:underline"
+        >
+          <span data-testid="product-name" className="line-clamp-2">
+            {product.name}
+          </span>
         </Link>
-        <Card.Text as="div">
-          <Rating value={product.rating} text={`${product.numReviews} reviews`} />
-        </Card.Text>
-        <Card.Text as="h3">${formatPrice(product.price)}</Card.Text>
-      </Card.Body>
+        <Rating value={product.rating} text={`${product.numReviews} reviews`} />
+        <p className="m-0 mt-auto pt-1 text-xl font-semibold tabular-nums">
+          ${formatPrice(product.price)}
+        </p>
+      </div>
     </Card>
   )
 }

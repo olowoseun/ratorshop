@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 // Uses the sample catalogue (backend/data/products.ts): 12 products in Electronics, Books,
 // Home & Kitchen and Sports. The smoke tests rename the iPhone, so these checks avoid its name.
 
-const productNames = (page) => page.locator('.card .card-title')
+const productNames = (page) => page.getByTestId('product-name')
 const sidebar = (page) => page.getByRole('complementary', { name: 'Product filters' })
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 /** A filter option by name; its label also shows a count, e.g. 'Books (2)' */
@@ -137,8 +137,12 @@ test('on a phone the filters open from a button', async ({ page }) => {
   const filtersButton = page.getByRole('button', { name: /^Filters/ })
   await expect(filter(page, 'Books')).toBeHidden()
 
+  // The filters open in a sheet over the page, which hides the page from screen readers
+  // (and from getByRole) until it closes
   await filtersButton.click()
   await tick(page, 'Books')
+  await page.keyboard.press('Escape')
+  await expect(filter(page, 'Books')).toBeHidden()
   await expect(productNames(page)).toHaveCount(2)
   await expect(filtersButton).toHaveText('Filters (1)')
 })

@@ -1,5 +1,10 @@
 import React, { useEffect, useState, type FormEvent } from 'react'
-import { Button, Col, Form } from 'react-bootstrap'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Switch } from '@/components/ui/switch'
 
 import { useAppDispatch, useAppSelector } from '../redux/hooks'
 import { loadFilterOptions } from '../redux/slices/productSlices'
@@ -31,7 +36,7 @@ const withSelected = (
 const Counted = ({ label, count }: { label: React.ReactNode; count?: number }) => (
   <>
     {label}
-    {count !== undefined && <span className="text-muted"> ({count})</span>}
+    {count !== undefined && <span className="text-muted-foreground"> ({count})</span>}
   </>
 )
 
@@ -45,27 +50,40 @@ interface CheckListProps {
   onToggle: (value: string) => void
 }
 
+/** A titled group of filter options */
+const Group = ({ legend, children }: { legend: string; children: React.ReactNode }) => (
+  <fieldset className="m-0 min-w-0 border-0 p-0">
+    {/* Bootstrap's reboot makes legends large and full width */}
+    <legend className="mb-3 w-auto p-0 text-sm font-semibold">{legend}</legend>
+    {children}
+  </fieldset>
+)
+
 /** A group of options; one that would show nothing is disabled unless already ticked */
 const CheckList = ({ legend, name, options, selected, onToggle }: CheckListProps) => (
-  <fieldset className="mb-4">
-    <legend className="h6">{legend}</legend>
-    {options.map(({ value, count }) => {
-      const checked = selected?.includes(value) ?? false
-      return (
-        <Form.Check
-          key={value}
-          type="checkbox"
-          id={`${name}-${value}`}
-          label={<Counted label={value} count={count} />}
-          checked={checked}
-          disabled={count === 0 && !checked}
-          onChange={() => {
-            onToggle(value)
-          }}
-        />
-      )
-    })}
-  </fieldset>
+  <Group legend={legend}>
+    <div className="grid gap-2.5">
+      {options.map(({ value, count }) => {
+        const checked = selected?.includes(value) ?? false
+        const id = `${name}-${value}`
+        return (
+          <div key={value} className="flex items-center gap-2">
+            <Checkbox
+              id={id}
+              checked={checked}
+              disabled={count === 0 && !checked}
+              onCheckedChange={() => {
+                onToggle(value)
+              }}
+            />
+            <Label htmlFor={id} className="block cursor-pointer font-normal">
+              <Counted label={value} count={count} />
+            </Label>
+          </div>
+        )
+      })}
+    </div>
+  </Group>
 )
 
 /** The shop's product filters. Every change updates the URL, which reloads the list. */
@@ -103,11 +121,11 @@ const ProductFilters = () => {
   }
 
   return (
-    <aside aria-label="Product filters">
-      <div className="d-flex justify-content-between align-items-center mb-2">
-        <h2 className="h5 mb-0 py-0">Filters</h2>
+    <aside aria-label="Product filters" className="grid gap-6">
+      <div className="flex items-center justify-between">
+        <h2 className="m-0 p-0 text-base font-semibold">Filters</h2>
         {activeFilterCount > 0 && (
-          <Button variant="link" size="sm" className="p-0" onClick={clearFilters}>
+          <Button variant="link" size="sm" className="h-auto p-0" onClick={clearFilters}>
             Clear all
           </Button>
         )}
@@ -134,94 +152,104 @@ const ProductFilters = () => {
         }}
       />
 
-      <Form onSubmit={applyPrice} className="mb-4">
-        <fieldset>
-          <legend className="h6">Price</legend>
-          <Form.Row>
-            <Col>
-              <Form.Label htmlFor="price-min" srOnly>
+      <form onSubmit={applyPrice} className="m-0">
+        <Group legend="Price">
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <Label htmlFor="price-min" className="sr-only">
                 Minimum price
-              </Form.Label>
-              <Form.Control
+              </Label>
+              <Input
                 id="price-min"
                 type="number"
                 min={0}
                 step="0.01"
-                size="sm"
+                inputMode="decimal"
                 placeholder={options ? `$${formatPrice(options.price.min)}` : 'Min'}
                 value={minPrice}
+                aria-invalid={priceError ? true : undefined}
                 onChange={(e) => setMinPrice(e.target.value)}
               />
-            </Col>
-            <Col>
-              <Form.Label htmlFor="price-max" srOnly>
+            </div>
+            <div>
+              <Label htmlFor="price-max" className="sr-only">
                 Maximum price
-              </Form.Label>
-              <Form.Control
+              </Label>
+              <Input
                 id="price-max"
                 type="number"
                 min={0}
                 step="0.01"
-                size="sm"
+                inputMode="decimal"
                 placeholder={options ? `$${formatPrice(options.price.max)}` : 'Max'}
                 value={maxPrice}
+                aria-invalid={priceError ? true : undefined}
                 onChange={(e) => setMaxPrice(e.target.value)}
               />
-            </Col>
-          </Form.Row>
-          {priceError && <div className="text-danger small mt-1">{priceError}</div>}
-          <Button type="submit" variant="outline-dark" size="sm" className="mt-2">
+            </div>
+          </div>
+          {priceError && (
+            <p role="alert" className="m-0 mt-2 text-xs text-destructive">
+              {priceError}
+            </p>
+          )}
+          <Button type="submit" variant="outline" size="sm" className="mt-3 w-full">
             Apply price
           </Button>
-        </fieldset>
-      </Form>
+        </Group>
+      </form>
 
-      <fieldset className="mb-4">
-        <legend className="h6">Customer rating</legend>
-        <Form.Check
-          type="radio"
-          id="rating-any"
+      <Group legend="Customer rating">
+        <RadioGroup
           name="rating"
-          label={<Counted label="Any rating" count={options?.anyRating} />}
-          checked={filters.rating === undefined}
-          onChange={() => {
-            setFilters({ rating: undefined })
+          className="gap-2.5"
+          value={filters.rating === undefined ? 'any' : String(filters.rating)}
+          onValueChange={(value) => {
+            setFilters({ rating: value === 'any' ? undefined : Number(value) })
           }}
-        />
-        {(options?.ratings ?? []).map(({ value, count }) => (
-          <Form.Check key={value} type="radio" id={`rating-${String(value)}`}>
-            <Form.Check.Input
-              type="radio"
-              name="rating"
-              checked={filters.rating === value}
-              disabled={count === 0 && filters.rating !== value}
-              onChange={() => {
-                setFilters({ rating: value })
-              }}
-            />
-            <Form.Check.Label>
-              <span className="d-inline-flex align-items-center" aria-hidden="true">
-                <Rating value={value} /> <span className="ml-1">&amp; up</span>
-              </span>
-              <span className="sr-only">{value} stars and up</span>
-              <span className="text-muted"> ({count})</span>
-            </Form.Check.Label>
-          </Form.Check>
-        ))}
-      </fieldset>
+        >
+          <div className="flex items-center gap-2">
+            <RadioGroupItem value="any" id="rating-any" />
+            <Label htmlFor="rating-any" className="block cursor-pointer font-normal">
+              <Counted label="Any rating" count={options?.anyRating} />
+            </Label>
+          </div>
+          {(options?.ratings ?? []).map(({ value, count }) => {
+            const id = `rating-${String(value)}`
+            return (
+              <div key={value} className="flex items-center gap-2">
+                <RadioGroupItem
+                  value={String(value)}
+                  id={id}
+                  disabled={count === 0 && filters.rating !== value}
+                />
+                <Label htmlFor={id} className="cursor-pointer gap-1 font-normal">
+                  <span className="inline-flex items-center gap-1" aria-hidden="true">
+                    <Rating value={value} /> <span>&amp; up</span>
+                  </span>
+                  <span className="sr-only">{value} stars and up</span>
+                  <span className="text-muted-foreground"> ({count})</span>
+                </Label>
+              </div>
+            )
+          })}
+        </RadioGroup>
+      </Group>
 
-      <fieldset className="mb-4">
-        <legend className="h6">Availability</legend>
-        <Form.Check
-          type="switch"
-          id="in-stock"
-          label={<Counted label="In stock only" count={options?.inStock} />}
-          checked={filters.inStock ?? false}
-          onChange={(e) => {
-            setFilters({ inStock: e.target.checked || undefined })
-          }}
-        />
-      </fieldset>
+      <Group legend="Availability">
+        <div className="flex items-center gap-2">
+          <Switch
+            id="in-stock"
+            checked={filters.inStock ?? false}
+            onCheckedChange={(checked) => {
+              setFilters({ inStock: checked || undefined })
+            }}
+          />
+          <Label htmlFor="in-stock" className="block cursor-pointer font-normal">
+            <Counted label="In stock only" count={options?.inStock} />
+          </Label>
+        </div>
+      </Group>
     </aside>
   )
 }

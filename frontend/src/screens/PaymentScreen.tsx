@@ -1,5 +1,8 @@
 import React, { useEffect, useState, type FormEvent } from 'react'
-import { Button, Col, Form } from 'react-bootstrap'
+import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { pageTitle } from '@/lib/typography'
 import { useNavigate } from 'react-router-dom'
 
 import CheckoutSteps from '../components/CheckoutSteps'
@@ -34,29 +37,27 @@ const PaymentScreen = () => {
   return (
     <FormContainer>
       <CheckoutSteps step1 step2 step3 />
-      <h1>Payment method</h1>
-      <Form onSubmit={submitHandler}>
-        <Form.Group>
-          <Form.Label as="legend">Select payment method</Form.Label>
-          <Col>
+      <h1 className={`${pageTitle} mb-6`}>Payment method</h1>
+      <form onSubmit={submitHandler} className="m-0 grid gap-6">
+        <fieldset className="m-0 min-w-0 border-0 p-0">
+          <legend className="mb-3 w-auto p-0 text-sm font-medium">Select payment method</legend>
+          <RadioGroup name="paymentMethod" value={paymentMethod} onValueChange={setPaymentMethod}>
             {methods.map(({ value, label }) => (
-              <Form.Check
+              <Label
                 key={value}
-                type="radio"
-                label={label}
-                id={value}
-                name="paymentMethod"
-                value={value}
-                checked={paymentMethod === value}
-                onChange={(e) => setPaymentMethod(e.target.value)}
-              />
+                htmlFor={value}
+                className="cursor-pointer gap-3 rounded-lg border p-4 font-normal has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent"
+              >
+                <RadioGroupItem value={value} id={value} />
+                {label}
+              </Label>
             ))}
-          </Col>
-        </Form.Group>
-        <Button type="submit" variant="primary">
+          </RadioGroup>
+        </fieldset>
+        <Button type="submit" className="w-full">
           Continue
         </Button>
-      </Form>
+      </form>
     </FormContainer>
   )
 }

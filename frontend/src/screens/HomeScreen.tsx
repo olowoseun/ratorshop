@@ -1,7 +1,20 @@
-import React, { useEffect, useState } from 'react'
-import { Button, Col, Collapse, Form, Row } from 'react-bootstrap'
+import React, { useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowLeft, SlidersHorizontal } from 'lucide-react'
 
+import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import { NativeSelect } from '@/components/ui/native-select'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet'
+import { useIsMobile } from '@/hooks/use-mobile'
+import { pageTitle } from '@/lib/typography'
 import Loader from '../components/Loader'
 import Message from '../components/Message'
 import Meta from '../components/Meta'
@@ -20,8 +33,9 @@ const HomeScreen = () => {
   const { keyword } = filters
   const narrowed = Boolean(keyword) || activeFilterCount > 0
 
-  // On phones the filters sit behind a button; from the md breakpoint they are always shown
-  const [showFilters, setShowFilters] = useState(false)
+  // On phones the filters open in a sheet; from the md breakpoint they sit beside the list.
+  // Only one of the two is rendered, so the page never has two sets of filters.
+  const isMobile = useIsMobile()
 
   const dispatch = useAppDispatch()
   const {
@@ -44,60 +58,68 @@ const HomeScreen = () => {
     <>
       <Meta />
       {narrowed ? (
-        <Link to="/" className="btn btn-dark">
-          Go back
-        </Link>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/">
+            <ArrowLeft />
+            Go back
+          </Link>
+        </Button>
       ) : (
         <ProductCarousel />
       )}
 
-      <Row className="align-items-center">
-        <Col xs={12} md>
-          <h1>{keyword ? `Results for “${keyword}”` : 'Products'}</h1>
-        </Col>
-        <Col xs="auto" className="d-md-none mb-2">
-          <Button
-            variant="outline-dark"
-            size="sm"
-            aria-controls="product-filters"
-            aria-expanded={showFilters}
-            onClick={() => setShowFilters((shown) => !shown)}
+      <div className="mt-8 flex flex-wrap items-center gap-3">
+        <h1 className={`${pageTitle} mr-auto w-full sm:w-auto`}>
+          {keyword ? `Results for “${keyword}”` : 'Products'}
+        </h1>
+        {isMobile && (
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="sm">
+                <SlidersHorizontal />
+                Filters{activeFilterCount > 0 && ` (${String(activeFilterCount)})`}
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-80 overflow-y-auto">
+              <SheetHeader className="sr-only">
+                <SheetTitle>Product filters</SheetTitle>
+                <SheetDescription>Narrow down the product list</SheetDescription>
+              </SheetHeader>
+              <div className="px-4 pt-4 pb-8">
+                <ProductFilters />
+              </div>
+            </SheetContent>
+          </Sheet>
+        )}
+        <div className="ml-auto flex items-center gap-2 sm:ml-0">
+          <Label htmlFor="sort" className="whitespace-nowrap text-muted-foreground">
+            Sort by
+          </Label>
+          <NativeSelect
+            id="sort"
+            className="w-48"
+            value={filters.sort ?? ''}
+            onChange={(e) => {
+              setFilters({ sort: (e.target.value || undefined) as ProductSort | undefined })
+            }}
           >
-            Filters{activeFilterCount > 0 && ` (${String(activeFilterCount)})`}
-          </Button>
-        </Col>
-        <Col xs="auto" className="mb-2">
-          <Form.Group controlId="sort" className="d-flex align-items-center mb-0">
-            <Form.Label className="mb-0 mr-2 text-nowrap">Sort by</Form.Label>
-            <Form.Control
-              as="select"
-              size="sm"
-              custom
-              value={filters.sort ?? ''}
-              onChange={(e) => {
-                setFilters({ sort: (e.target.value || undefined) as ProductSort | undefined })
-              }}
-            >
-              <option value="">Default</option>
-              {SORT_OPTIONS.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Form.Control>
-          </Form.Group>
-        </Col>
-      </Row>
+            <option value="">Default</option>
+            {SORT_OPTIONS.map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+      </div>
 
-      <Row>
-        <Col md={3}>
-          <Collapse in={showFilters}>
-            <div id="product-filters" className="filters-collapse">
-              <ProductFilters />
-            </div>
-          </Collapse>
-        </Col>
-        <Col md={9}>
+      <div className="mt-6 grid gap-8 md:grid-cols-[220px_minmax(0,1fr)] lg:grid-cols-[260px_minmax(0,1fr)]">
+        {!isMobile && (
+          <div className="self-start md:sticky md:top-24">
+            <ProductFilters />
+          </div>
+        )}
+        <section aria-label="Product list" className="min-w-0">
           {loading ? (
             <Loader />
           ) : error ? (
@@ -107,7 +129,7 @@ const HomeScreen = () => {
               {activeFilterCount > 0 ? (
                 <>
                   No products match these filters.{' '}
-                  <Button variant="link" className="p-0 align-baseline" onClick={clearFilters}>
+                  <Button variant="link" className="h-auto p-0 align-baseline" onClick={clearFilters}>
                     Clear filters
                   </Button>
                 </>
@@ -117,21 +139,21 @@ const HomeScreen = () => {
             </Message>
           ) : (
             <>
-              <p className="text-muted" aria-live="polite">
+              <p className="m-0 mb-4 text-sm text-muted-foreground" aria-live="polite">
                 {count === 1 ? '1 product' : `${String(count ?? products.length)} products`}
               </p>
-              <Row>
+              <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
                 {products.map((product) => (
-                  <Col sm={12} md={6} lg={4} key={product._id}>
+                  <li key={product._id}>
                     <Product product={product} />
-                  </Col>
+                  </li>
                 ))}
-              </Row>
+              </ul>
               <Paginate pages={pages} page={page} />
             </>
           )}
-        </Col>
-      </Row>
+        </section>
+      </div>
     </>
   )
 }

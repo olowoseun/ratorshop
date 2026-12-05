@@ -1,10 +1,13 @@
 import React, { useEffect, useState, type ComponentProps } from 'react'
-import { Button, Card, Col, Image, ListGroup, Row } from 'react-bootstrap'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { PayPalButtons, PayPalScriptProvider } from '@paypal/react-paypal-js'
+
+import { Button } from '@/components/ui/button'
+import { pageTitle } from '@/lib/typography'
 import Message from '../components/Message'
 import Loader from '../components/Loader'
+import { Detail, OrderItemList, OrderSection, OrderSummary } from '../components/OrderDetails'
 import { useAppDispatch, useAppSelector } from '../redux/hooks'
 import {
   deliverOrder,
@@ -110,129 +113,75 @@ const OrderScreen = () => {
 
   return (
     <>
-      <h1>Order {order._id}</h1>
-      <Row>
-        <Col md={8}>
-          <ListGroup variant="flush">
-            <ListGroup.Item>
-              <h2>Shipping</h2>
-              <p>
-                <strong>Name: </strong>
-                {order.user.name}
-              </p>
-              <p>
-                <strong>Email: </strong>
-                <a href={`mailto:${order.user.email}`}>{order.user.email}</a>
-              </p>
-              <p>
-                <strong>Address: </strong>
-                {order.shippingAddress.address}, {order.shippingAddress.city}{' '}
-                {order.shippingAddress.postalCode}, {order.shippingAddress.country}
-              </p>
-              {order.isDelivered ? (
-                <Message variant="success">Delivered on {order.deliveredAt}</Message>
-              ) : (
-                <Message variant="danger">Not delivered</Message>
-              )}
-            </ListGroup.Item>
-            <ListGroup.Item>
-              <h2>Payment method</h2>
-              <p>
-                <strong>Method: </strong>
-                {order.paymentMethod}
-              </p>
-              {order.isPaid ? (
-                <Message variant="success">Paid on {order.paidAt}</Message>
-              ) : (
-                <Message variant="danger">Not paid</Message>
-              )}
-            </ListGroup.Item>
-            <ListGroup.Item>
-              <h2>Order items</h2>
-              {order.orderItems.length === 0 ? (
-                <Message>Order is empty</Message>
-              ) : (
-                <ListGroup variant="flush">
-                  {order.orderItems.map((item, i) => (
-                    <ListGroup.Item key={i}>
-                      <Row>
-                        <Col md={1}>
-                          <Image src={item.image} alt={item.name} fluid rounded />
-                        </Col>
-                        <Col>
-                          <Link to={`/products/${item.product}`}>{item.name}</Link>
-                        </Col>
-                        <Col md={4}>
-                          {item.qty} x ${formatPrice(item.price)} = $
-                          {formatPrice(item.qty * item.price)}
-                        </Col>
-                      </Row>
-                    </ListGroup.Item>
-                  ))}
-                </ListGroup>
-              )}
-            </ListGroup.Item>
-          </ListGroup>
-        </Col>
-        <Col md={4}>
-          <Card>
-            <ListGroup variant="flush">
-              <ListGroup.Item>
-                <h2>Order summary</h2>
-              </ListGroup.Item>
-              <ListGroup.Item>
-                <Row>
-                  <Col>Items</Col>
-                  <Col>${formatPrice(itemsPrice)}</Col>
-                </Row>
-              </ListGroup.Item>
-              <ListGroup.Item>
-                <Row>
-                  <Col>Shipping</Col>
-                  <Col>${formatPrice(order.shippingPrice)}</Col>
-                </Row>
-              </ListGroup.Item>
-              <ListGroup.Item>
-                <Row>
-                  <Col>Tax</Col>
-                  <Col>${formatPrice(order.taxPrice)}</Col>
-                </Row>
-              </ListGroup.Item>
-              <ListGroup.Item>
-                <Row>
-                  <Col>Total</Col>
-                  <Col>${formatPrice(order.totalPrice)}</Col>
-                </Row>
-              </ListGroup.Item>
-              {!order.isPaid && (
-                <ListGroup.Item>
-                  {loadingPay && <Loader />}
-                  {paypalError ? (
-                    <Message variant="danger">{paypalError}</Message>
-                  ) : !paypalClientId ? (
-                    <Loader />
-                  ) : (
-                    <PayPalScriptProvider options={{ clientId: paypalClientId, currency: 'USD' }}>
-                      <PayPalButtons
-                        createOrder={createPayPalOrder}
-                        onApprove={approvePayPalOrder}
-                      />
-                    </PayPalScriptProvider>
-                  )}
-                </ListGroup.Item>
-              )}
-              {loadingDeliver && <Loader />}
-              {userInfo?.isAdmin && order.isPaid && !order.isDelivered && (
-                <ListGroup.Item>
-                  <Button type="button" className="btn btn-block" onClick={deliverHandler}>
-                    Mark as delivered
-                  </Button>
-                </ListGroup.Item>
-              )}
-            </ListGroup>
-          </Card>
-        </Col>
-      </Row>
+      <h1 className={`${pageTitle} mb-6 break-all`}>Order {order._id}</h1>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="grid min-w-0 gap-6 self-start">
+          <OrderSection title="Shipping">
+            <Detail label="Name">{order.user.name}</Detail>
+            <Detail label="Email">
+              <a
+                href={`mailto:${order.user.email}`}
+                className="text-foreground underline underline-offset-4"
+              >
+                {order.user.email}
+              </a>
+            </Detail>
+            <Detail label="Address">
+              {order.shippingAddress.address}, {order.shippingAddress.city}{' '}
+              {order.shippingAddress.postalCode}, {order.shippingAddress.country}
+            </Detail>
+            {order.isDelivered ? (
+              <Message variant="success">Delivered on {order.deliveredAt}</Message>
+            ) : (
+              <Message variant="danger">Not delivered</Message>
+            )}
+          </OrderSection>
+          <OrderSection title="Payment method">
+            <Detail label="Method">{order.paymentMethod}</Detail>
+            {order.isPaid ? (
+              <Message variant="success">Paid on {order.paidAt}</Message>
+            ) : (
+              <Message variant="danger">Not paid</Message>
+            )}
+          </OrderSection>
+          <OrderSection title="Order items">
+            {order.orderItems.length === 0 ? (
+              <Message>Order is empty</Message>
+            ) : (
+              <OrderItemList items={order.orderItems} />
+            )}
+          </OrderSection>
+        </div>
+        <div className="self-start lg:sticky lg:top-24">
+          <OrderSummary
+            itemsPrice={itemsPrice}
+            shippingPrice={order.shippingPrice}
+            taxPrice={order.taxPrice}
+            totalPrice={order.totalPrice}
+          >
+            {!order.isPaid && (
+              <div>
+                {loadingPay && <Loader />}
+                {paypalError ? (
+                  <Message variant="danger">{paypalError}</Message>
+                ) : !paypalClientId ? (
+                  <Loader />
+                ) : (
+                  <PayPalScriptProvider options={{ clientId: paypalClientId, currency: 'USD' }}>
+                    <PayPalButtons createOrder={createPayPalOrder} onApprove={approvePayPalOrder} />
+                  </PayPalScriptProvider>
+                )}
+              </div>
+            )}
+            {loadingDeliver && <Loader />}
+            {userInfo?.isAdmin && order.isPaid && !order.isDelivered && (
+              <Button type="button" size="lg" className="w-full" onClick={deliverHandler}>
+                Mark as delivered
+              </Button>
+            )}
+          </OrderSummary>
+        </div>
+      </div>
     </>
   )
 }

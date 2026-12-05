@@ -1,6 +1,12 @@
 import React, { useEffect } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Row, Col, ListGroup, Image, Form, Button, Card } from 'react-bootstrap'
+import { Trash2 } from 'lucide-react'
+
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Label } from '@/components/ui/label'
+import { NativeSelect } from '@/components/ui/native-select'
+import { pageTitle } from '@/lib/typography'
 
 import { useAppDispatch, useAppSelector } from '../redux/hooks'
 import { addToCart, removeFromCart } from '../redux/slices/cartSlice'
@@ -31,77 +37,92 @@ const CartScreen = () => {
     navigate('/signin?redirect=shipping')
   }
 
+  const itemCount = cartItems.reduce((acc, item) => acc + item.qty, 0)
+  const subtotal = cartItems.reduce((acc, item) => acc + item.qty * item.price, 0)
+
   return (
-    <Row>
-      <Col md={8}>
-        <h1>Cart</h1>
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <section className="min-w-0">
+        <h1 className={`${pageTitle} mb-6`}>Cart</h1>
         {cartItems.length === 0 ? (
           <Message>
             Your cart is empty. <Link to="/">Go back</Link>
           </Message>
         ) : (
-          <ListGroup variant="flush">
-            {cartItems.map((item) => (
-              <ListGroup.Item key={item.product}>
-                <Row className="align-items-center">
-                  <Col md={2}>
-                    <Image src={item.image} alt={item.name} fluid rounded />
-                  </Col>
-                  <Col md={3}>
-                    <Link to={`/products/${item.product}`}>{item.name}</Link>
-                  </Col>
-                  <Col md={2}>${formatPrice(item.price)}</Col>
-                  <Col md={2}>
-                    <Form.Control
-                      as="select"
-                      value={item.qty}
-                      onChange={(e) =>
-                        void dispatch(addToCart(item.product, Number(e.target.value)))
-                      }
-                    >
-                      {[...Array(item.countInStock).keys()].map((x) => (
-                        <option key={x + 1} value={x + 1}>
-                          {x + 1}
-                        </option>
-                      ))}
-                    </Form.Control>
-                  </Col>
-                  <Col md={2}>
-                    <Button
-                      type="button"
-                      variant="dark"
-                      onClick={() => removeFromCartHandler(item.product)}
-                    >
-                      <i className="fas fa-trash"></i>
-                    </Button>
-                  </Col>
-                </Row>
-              </ListGroup.Item>
-            ))}
-          </ListGroup>
+          <Card className="py-0">
+            <ul className="m-0 list-none divide-y p-0">
+              {cartItems.map((item) => {
+                const qtyId = `qty-${item.product}`
+                return (
+                  <li key={item.product} className="flex flex-wrap items-center gap-4 p-4">
+                    <img
+                      src={item.image}
+                      alt=""
+                      className="size-16 shrink-0 rounded-lg border bg-white object-cover sm:size-20"
+                    />
+                    <div className="min-w-0 flex-1 basis-40">
+                      <Link
+                        to={`/products/${item.product}`}
+                        className="font-medium text-foreground hover:underline"
+                      >
+                        {item.name}
+                      </Link>
+                      <p className="m-0 mt-1 text-sm text-muted-foreground tabular-nums">
+                        ${formatPrice(item.price)}
+                      </p>
+                    </div>
+                    <div className="ml-auto flex items-center gap-2">
+                      <Label htmlFor={qtyId} className="sr-only">
+                        Quantity of {item.name}
+                      </Label>
+                      <NativeSelect
+                        id={qtyId}
+                        className="w-20"
+                        value={item.qty}
+                        onChange={(e) =>
+                          void dispatch(addToCart(item.product, Number(e.target.value)))
+                        }
+                      >
+                        {[...Array(item.countInStock).keys()].map((x) => (
+                          <option key={x + 1} value={x + 1}>
+                            {x + 1}
+                          </option>
+                        ))}
+                      </NativeSelect>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Remove ${item.name}`}
+                        onClick={() => removeFromCartHandler(item.product)}
+                      >
+                        <Trash2 />
+                      </Button>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          </Card>
         )}
-      </Col>
-      <Col md={4}>
-        <Card>
-          <ListGroup variant="flush">
-            <ListGroup.Item>
-              <h2>Subtotal ({cartItems.reduce((acc, curItem) => acc + curItem.qty, 0)}) items</h2>$
-              {cartItems.reduce((acc, curItem) => acc + curItem.qty * curItem.price, 0).toFixed(2)}
-            </ListGroup.Item>
-            <ListGroup.Item>
-              <Button
-                type="button"
-                className="btn-block"
-                disabled={cartItems.length === 0}
-                onClick={checkoutHandler}
-              >
-                Proceed to checkout
-              </Button>
-            </ListGroup.Item>
-          </ListGroup>
-        </Card>
-      </Col>
-    </Row>
+      </section>
+
+      <Card className="gap-4 self-start lg:sticky lg:top-24">
+        <CardContent className="grid gap-4">
+          <h2 className="m-0 p-0 text-lg font-semibold">Subtotal ({itemCount}) items</h2>
+          <p className="m-0 text-2xl font-semibold tabular-nums">${subtotal.toFixed(2)}</p>
+          <Button
+            type="button"
+            size="lg"
+            className="w-full"
+            disabled={cartItems.length === 0}
+            onClick={checkoutHandler}
+          >
+            Proceed to checkout
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
   )
 }
 

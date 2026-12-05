@@ -1,6 +1,8 @@
 import React, { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Button, Form, Row, Col } from 'react-bootstrap'
+import { Button } from '@/components/ui/button'
+import { pageTitle } from '@/lib/typography'
+import Field from '../components/Field'
 import { useAppDispatch, useAppSelector } from '../redux/hooks'
 import { signin } from '../redux/slices/userSlices'
 import FormContainer from '../components/FormContainer'
@@ -34,38 +36,42 @@ const SigninScreen = () => {
 
   return (
     <FormContainer>
-      <h1>Sign in</h1>
+      <h1 className={pageTitle}>Sign in</h1>
+      <p className="m-0 mt-1 mb-6 text-sm text-muted-foreground">Welcome back to Rator Shop.</p>
       {error && <Message variant="danger">{error}</Message>}
       {loading && <Loader />}
-      <Form onSubmit={submitHandler}>
-        <Form.Group controlId="email">
-          <Form.Label>Email address</Form.Label>
-          <Form.Control
-            type="email"
-            placeholder="Enter email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          ></Form.Control>
-        </Form.Group>
-        <Form.Group controlId="password">
-          <Form.Label>Password</Form.Label>
-          <Form.Control
-            type="password"
-            placeholder="Enter password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          ></Form.Control>
-        </Form.Group>
-        <Button type="submit" variant="primary">
+      <form onSubmit={submitHandler} className="m-0 grid gap-4">
+        <Field
+          id="email"
+          label="Email address"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <Field
+          id="password"
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          placeholder="Enter password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <Button type="submit" className="mt-2 w-full">
           Sign in
         </Button>
-      </Form>
-      <Row className="py-3">
-        <Col>
-          New customer?{' '}
-          <Link to={redirect ? `/signup?redirect=${redirect}` : '/register'}>Register</Link>
-        </Col>
-      </Row>
+      </form>
+      <p className="m-0 mt-6 text-center text-sm text-muted-foreground">
+        New customer?{' '}
+        <Link
+          to={redirect ? `/signup?redirect=${redirect}` : '/register'}
+          className="font-medium text-foreground underline underline-offset-4"
+        >
+          Register
+        </Link>
+      </p>
     </FormContainer>
   )
 }

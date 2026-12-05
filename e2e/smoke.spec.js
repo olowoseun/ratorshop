@@ -9,7 +9,8 @@ async function signIn(page, email) {
 
 test('shopper can browse, add to cart and place an order', async ({ page }) => {
   await page.goto('/')
-  await page.getByText('Airpods Wireless Bluetooth Headphones').first().click()
+  // The product grid, not the carousel above it, which may show the same product
+  await page.getByTestId('product-name').filter({ hasText: 'Airpods Wireless Bluetooth Headphones' }).click()
   await expect(page).toHaveURL(/\/products\//)
 
   await page.getByRole('button', { name: 'Add to Cart' }).click()

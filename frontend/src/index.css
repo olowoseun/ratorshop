@@ -15,20 +15,17 @@
 @import "tailwindcss/utilities.css" layer(utilities) important source(none);
 @import "tw-animate-css";
 
-/* Files styled with Tailwind; add each one as it moves over from Bootstrap */
-@source "./lib";
-@source "./hooks";
-@source "./components/ui";
-@source "./components/layout";
-@source "./components/Header.tsx";
-@source "./components/Footer.tsx";
-@source "./components/SearchBox.tsx";
-@source "./components/Message.tsx";
-@source "./components/Loader.tsx";
-@source "./components/FormContainer.tsx";
-@source "./components/Rating.tsx";
-@source "./components/Paginate.tsx";
-@source "./components/CheckoutSteps.tsx";
+/* Tailwind scans all of src except the screens still built with Bootstrap; remove each line
+   as its screen moves over */
+@source "./";
+@source not "./bootstrap.min.css";
+/* Seen in shadcn code (@container/...); Tailwind's .container would resize Bootstrap's */
+@source not inline("container");
+@source not "./screens/UserListScreen.tsx";
+@source not "./screens/UserEditScreen.tsx";
+@source not "./screens/ProductListScreen.tsx";
+@source not "./screens/ProductEditScreen.tsx";
+@source not "./screens/OrderListScreen.tsx";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -157,8 +154,23 @@
   }
 }
 
-/* Existing app styles: each rule goes when the component it styles moves to Tailwind */
+/* Bootswatch's theme spaces out body text and makes headings uppercase. These rules sit
+   outside any layer, so they win over the bootstrap layer. They go with Bootstrap. */
+body {
+  letter-spacing: normal;
+}
 
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* Heading spacing for the admin screens, which are still built with Bootstrap */
 h3 {
   padding: 1rem 0;
 }
@@ -171,38 +183,4 @@ h1 {
 h2 {
   font-size: 1.4rem;
   padding: 0.5rem 0;
-}
-
-/* Carousel */
-.carousel-item-next,
-.carousel-item-prev,
-.carousel-item.active {
-  display: flex;
-}
-
-.carousel-caption {
-  position: absolute;
-  top: 0;
-}
-
-.carousel-caption h2 {
-  color: #fff;
-}
-
-.carousel img {
-  height: 300px;
-  padding: 30px;
-  margin: 40px;
-  border-radius: 50%;
-}
-
-.carousel a {
-  margin: 0 auto;
-}
-
-/* Product filters: collapsible on phones, always open from the md breakpoint */
-@media (min-width: 768px) {
-  .filters-collapse.collapse:not(.show) {
-    display: block;
-  }
 }

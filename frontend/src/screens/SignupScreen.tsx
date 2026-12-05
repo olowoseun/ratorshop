@@ -1,6 +1,8 @@
 import React, { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Button, Form, Row, Col } from 'react-bootstrap'
+import { Button } from '@/components/ui/button'
+import { pageTitle } from '@/lib/typography'
+import Field from '../components/Field'
 import { useAppDispatch, useAppSelector } from '../redux/hooks'
 import { signup } from '../redux/slices/userSlices'
 import FormContainer from '../components/FormContainer'
@@ -41,57 +43,60 @@ const SignupScreen = () => {
 
   return (
     <FormContainer>
-      <h1>Sign up</h1>
+      <h1 className={pageTitle}>Sign up</h1>
+      <p className="m-0 mt-1 mb-6 text-sm text-muted-foreground">Create your Rator Shop account.</p>
       {message && <Message variant="danger">{message}</Message>}
       {error && <Message variant="danger">{error}</Message>}
       {loading && <Loader />}
-      <Form onSubmit={submitHandler}>
-        <Form.Group controlId="name">
-          <Form.Label>Name</Form.Label>
-          <Form.Control
-            type="text"
-            placeholder="Enter name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          ></Form.Control>
-        </Form.Group>
-        <Form.Group controlId="email">
-          <Form.Label>Email address</Form.Label>
-          <Form.Control
-            type="email"
-            placeholder="Enter email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          ></Form.Control>
-        </Form.Group>
-        <Form.Group controlId="password">
-          <Form.Label>Password</Form.Label>
-          <Form.Control
-            type="password"
-            placeholder="Enter password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          ></Form.Control>
-        </Form.Group>
-        <Form.Group controlId="confirmPassword">
-          <Form.Label>Confirm password</Form.Label>
-          <Form.Control
-            type="password"
-            placeholder="Confirm password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-          ></Form.Control>
-        </Form.Group>
-        <Button type="submit" variant="primary">
+      <form onSubmit={submitHandler} className="m-0 grid gap-4">
+        <Field
+          id="name"
+          label="Name"
+          autoComplete="name"
+          placeholder="Enter name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <Field
+          id="email"
+          label="Email address"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <Field
+          id="password"
+          label="Password"
+          type="password"
+          autoComplete="new-password"
+          placeholder="Enter password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <Field
+          id="confirmPassword"
+          label="Confirm password"
+          type="password"
+          autoComplete="new-password"
+          placeholder="Confirm password"
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+        />
+        <Button type="submit" className="mt-2 w-full">
           Sign up
         </Button>
-      </Form>
-      <Row className="py-3">
-        <Col>
-          Have an account?{' '}
-          <Link to={redirect ? `/signin?redirect=${redirect}` : '/signin'}>Sign in</Link>
-        </Col>
-      </Row>
+      </form>
+      <p className="m-0 mt-6 text-center text-sm text-muted-foreground">
+        Have an account?{' '}
+        <Link
+          to={redirect ? `/signin?redirect=${redirect}` : '/signin'}
+          className="font-medium text-foreground underline underline-offset-4"
+        >
+          Sign in
+        </Link>
+      </p>
     </FormContainer>
   )
 }

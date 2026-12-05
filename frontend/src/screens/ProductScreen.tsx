@@ -1,7 +1,15 @@
 import React, { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useRequiredParam } from '../utils/useRequiredParam'
-import { Button, Row, Col, Image, ListGroup, Card, Form } from 'react-bootstrap'
+import { ArrowLeft } from 'lucide-react'
+
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Label } from '@/components/ui/label'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
+import { pageTitle, sectionTitle } from '@/lib/typography'
 import Rating from '../components/Rating'
 import {
   createProductReview,
@@ -53,9 +61,12 @@ const ProductScreen = () => {
 
   return (
     <>
-      <Link className="btn btn-dark my-3" to="/">
-        Go Back
-      </Link>
+      <Button asChild variant="outline" size="sm" className="mb-6">
+        <Link to="/">
+          <ArrowLeft />
+          Go back
+        </Link>
+      </Button>
       {loading ? (
         <Loader />
       ) : error ? (
@@ -63,128 +74,144 @@ const ProductScreen = () => {
       ) : !product ? null : (
         <>
           <Meta title={product.name} />
-          <Row>
-            <Col md={6}>
-              <Image src={product.image} alt={product.name} fluid />
-            </Col>
-            <Col md={3}>
-              <ListGroup variant="flush">
-                <ListGroup.Item>
-                  <h3>{product.name}</h3>
-                </ListGroup.Item>
-                <ListGroup.Item>
-                  <Rating value={product.rating} text={`${product.numReviews} reviews`} />
-                </ListGroup.Item>
-                <ListGroup.Item>Price: ${formatPrice(product.price)}</ListGroup.Item>
-                <ListGroup.Item>Description: {product.description}</ListGroup.Item>
-              </ListGroup>
-            </Col>
-            <Col md={3}>
-              <Card>
-                <ListGroup variant="flush">
-                  <ListGroup.Item>
-                    <Row>
-                      <Col>Price:</Col>
-                      <Col>
-                        <strong>${formatPrice(product.price)}</strong>
-                      </Col>
-                    </Row>
-                  </ListGroup.Item>
-                  <ListGroup.Item>
-                    <Row>
-                      <Col>Status:</Col>
-                      <Col>{product.countInStock > 0 ? 'In stock' : 'Out of stock'}</Col>
-                    </Row>
-                  </ListGroup.Item>
+          <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+            <div className="overflow-hidden rounded-2xl border bg-white">
+              <img
+                src={product.image}
+                alt={product.name}
+                className="aspect-[4/3] w-full object-cover"
+              />
+            </div>
+
+            <div className="flex flex-col gap-6">
+              <div className="grid gap-3">
+                <h1 className={pageTitle}>{product.name}</h1>
+                <Rating value={product.rating} text={`${product.numReviews} reviews`} />
+                <p className="m-0 text-3xl font-semibold text-foreground tabular-nums">
+                  ${formatPrice(product.price)}
+                </p>
+              </div>
+              <p className="m-0 leading-relaxed text-muted-foreground">{product.description}</p>
+
+              <Card className="gap-4 py-5">
+                <CardContent className="grid gap-4 px-5">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">Status</span>
+                    {product.countInStock > 0 ? (
+                      <Badge variant="secondary">In stock</Badge>
+                    ) : (
+                      <Badge variant="destructive">Out of stock</Badge>
+                    )}
+                  </div>
                   {product.countInStock > 0 && (
-                    <ListGroup.Item>
-                      <Row className="align-items-center">
-                        <Col>Quantity</Col>
-                        <Col>
-                          <Form.Control
-                            as="select"
-                            value={qty}
-                            onChange={(e) => setQty(Number(e.target.value))}
-                          >
-                            {[...Array(product.countInStock).keys()].map((x) => (
-                              <option key={x + 1} value={x + 1}>
-                                {x + 1}
-                              </option>
-                            ))}
-                          </Form.Control>
-                        </Col>
-                      </Row>
-                    </ListGroup.Item>
+                    <div className="flex items-center justify-between gap-4">
+                      <Label htmlFor="qty" className="text-muted-foreground">
+                        Quantity
+                      </Label>
+                      <NativeSelect
+                        id="qty"
+                        className="w-24"
+                        value={qty}
+                        onChange={(e) => setQty(Number(e.target.value))}
+                      >
+                        {[...Array(product.countInStock).keys()].map((x) => (
+                          <option key={x + 1} value={x + 1}>
+                            {x + 1}
+                          </option>
+                        ))}
+                      </NativeSelect>
+                    </div>
                   )}
-                  <ListGroup.Item>
-                    <Button
-                      className="btn-block"
-                      type="button"
-                      onClick={addToCartHandler}
-                      disabled={product.countInStock === 0}
-                    >
-                      Add to Cart
-                    </Button>
-                  </ListGroup.Item>
-                </ListGroup>
+                  <Button
+                    size="lg"
+                    className="w-full"
+                    type="button"
+                    onClick={addToCartHandler}
+                    disabled={product.countInStock === 0}
+                  >
+                    Add to Cart
+                  </Button>
+                </CardContent>
               </Card>
-            </Col>
-          </Row>
-          <Row>
-            <Col md={6}>
-              <h2>Reviews</h2>
-              {product.reviews.length === 0 && <Message>No reviews</Message>}
-              <ListGroup variant="flush">
-                {product.reviews.map((review) => (
-                  <ListGroup.Item key={review._id}>
-                    <strong>{review.name}</strong>
-                    <Rating value={review.rating} />
-                    <p>{review.createdAt.substring(0, 10)}</p>
-                    <p>{review.comment}</p>
-                  </ListGroup.Item>
-                ))}
-                <ListGroup.Item>
-                  <h2>Write a customer review</h2>
-                  {errorProductReview && <Message variant="danger">{errorProductReview}</Message>}
-                  {userInfo ? (
-                    <Form onSubmit={submitHandler}>
-                      <Form.Group controlId="rating">
-                        <Form.Label>Rating</Form.Label>
-                        <Form.Control
-                          as="select"
-                          value={rating}
-                          onChange={(e) => setRating(Number(e.target.value))}
-                        >
-                          <option value="">Select...</option>
-                          <option value="1">1 - Poor</option>
-                          <option value="2">2 - Fair</option>
-                          <option value="3">3 - Good</option>
-                          <option value="4">4 - Very good</option>
-                          <option value="5">5 - Excellent</option>
-                        </Form.Control>
-                      </Form.Group>
-                      <Form.Group controlId="comment">
-                        <Form.Label>Comment</Form.Label>
-                        <Form.Control
-                          as="textarea"
-                          rows={3}
-                          value={comment}
-                          onChange={(e) => setComment(e.target.value)}
-                        />
-                      </Form.Group>
-                      <Button type="submit" variant="primary">
-                        Submit
-                      </Button>
-                    </Form>
-                  ) : (
-                    <Message>
-                      Please <Link to="/signin">sign in</Link> to write a review
-                    </Message>
-                  )}
-                </ListGroup.Item>
-              </ListGroup>
-            </Col>
-          </Row>
+            </div>
+          </div>
+
+          <div className="mt-12 grid gap-8 lg:grid-cols-2 lg:gap-12">
+            <section aria-labelledby="reviews-heading">
+              <h2 id="reviews-heading" className={sectionTitle}>
+                Reviews
+              </h2>
+              <div className="mt-4">
+                {product.reviews.length === 0 ? (
+                  <Message>No reviews</Message>
+                ) : (
+                  <ul className="m-0 list-none divide-y p-0">
+                    {product.reviews.map((review) => (
+                      <li key={review._id} className="grid gap-1.5 py-4 first:pt-0">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <strong className="font-medium">{review.name}</strong>
+                          <time
+                            className="text-xs text-muted-foreground"
+                            dateTime={review.createdAt}
+                          >
+                            {review.createdAt.substring(0, 10)}
+                          </time>
+                        </div>
+                        <Rating value={review.rating} />
+                        <p className="m-0 text-sm leading-relaxed">{review.comment}</p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </section>
+
+            <Card className="gap-4 self-start">
+              <CardHeader>
+                <CardTitle>
+                  <h2 className={sectionTitle}>Write a customer review</h2>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {errorProductReview && <Message variant="danger">{errorProductReview}</Message>}
+                {userInfo ? (
+                  <form onSubmit={submitHandler} className="m-0 grid gap-4">
+                    <div className="grid gap-2">
+                      <Label htmlFor="rating">Rating</Label>
+                      <NativeSelect
+                        id="rating"
+                        value={rating}
+                        onChange={(e) => setRating(Number(e.target.value))}
+                      >
+                        <option value="">Select...</option>
+                        <option value="1">1 - Poor</option>
+                        <option value="2">2 - Fair</option>
+                        <option value="3">3 - Good</option>
+                        <option value="4">4 - Very good</option>
+                        <option value="5">5 - Excellent</option>
+                      </NativeSelect>
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="comment">Comment</Label>
+                      <Textarea
+                        id="comment"
+                        rows={3}
+                        value={comment}
+                        onChange={(e) => setComment(e.target.value)}
+                      />
+                    </div>
+                    <Button type="submit" className="justify-self-start">
+                      Submit
+                    </Button>
+                  </form>
+                ) : (
+                  <Message>
+                    Please <Link to="/signin">sign in</Link> to write a review
+                  </Message>
+                )}
+              </CardContent>
+            </Card>
+          </div>
         </>
       )}
     </>

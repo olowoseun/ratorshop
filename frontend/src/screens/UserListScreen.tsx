@@ -1,90 +1,105 @@
 import React, { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Button, Table } from 'react-bootstrap'
-import { LinkContainer } from 'react-router-bootstrap'
-import Message from '../components/Message'
+import { Link } from 'react-router-dom'
+import { Pencil, Trash2 } from 'lucide-react'
+
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import PageHeader from '../components/admin/PageHeader'
 import Loader from '../components/Loader'
-
+import Message from '../components/Message'
 import { useAppDispatch, useAppSelector } from '../redux/hooks'
-import { listUsers, deleteUser } from '../redux/slices/userSlices'
+import { deleteUser, listUsers } from '../redux/slices/userSlices'
 
+// AdminLayout lets only admins in
 const UserListScreen = () => {
-  const navigate = useNavigate()
   const dispatch = useAppDispatch()
-
-  const userList = useAppSelector((state) => state.userList)
-  const { loading, error, users = [] } = userList
-
-  const userDelete = useAppSelector((state) => state.userDelete)
-  const { success: successDelete } = userDelete
-
-  const userSignin = useAppSelector((state) => state.userSignin)
-  const { userInfo } = userSignin
+  const { loading, error, users = [] } = useAppSelector((state) => state.userList)
+  const { success: successDelete } = useAppSelector((state) => state.userDelete)
 
   useEffect(() => {
     // An effect may only return a cleanup function, so don't return dispatch()'s promise
-    if (userInfo?.isAdmin) {
-      void dispatch(listUsers())
-    } else {
-      navigate('/signin')
-    }
-  }, [dispatch, navigate, successDelete, userInfo])
+    void dispatch(listUsers())
+  }, [dispatch, successDelete])
 
-  const deleteHandler = (id: string) => {
-    if (window.confirm('Are you sure?')) void dispatch(deleteUser(id))
+  const deleteHandler = (id: string, name: string) => {
+    if (window.confirm(`Delete ${name}? This can't be undone.`)) void dispatch(deleteUser(id))
   }
 
   return (
     <>
-      <h1>Users</h1>
+      <PageHeader title="Users" description="Everyone with an account, and who can manage the shop." />
       {loading ? (
         <Loader />
       ) : error ? (
         <Message variant="danger">{error}</Message>
       ) : (
-        <Table striped bordered hover responsive className="table-sm">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>NAME</th>
-              <th>EMAIL</th>
-              <th>ADMIN</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {users.map((user) => (
-              <tr key={user._id}>
-                <td>{user._id}</td>
-                <td>{user.name}</td>
-                <td>
-                  <a href={`mailto:${user.email}`}>{user.email}</a>
-                </td>
-                <td>
-                  {user.isAdmin ? (
-                    <i className="fas fa-check" style={{ color: 'green' }}></i>
-                  ) : (
-                    <i className="fas fa-times" style={{ color: 'red' }}></i>
-                  )}
-                </td>
-                <td>
-                  <LinkContainer to={`/admin/users/${user._id}/edit`}>
-                    <Button variant="dark" className="btn-sm">
-                      <i className="fas fa-edit"></i>
-                    </Button>
-                  </LinkContainer>
-                  <Button
-                    variant="danger"
-                    className="btn-sm"
-                    onClick={() => deleteHandler(user._id)}
-                  >
-                    <i className="fas fa-trash"></i>
-                  </Button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
+        <Card className="py-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="pl-4">Name</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead className="hidden xl:table-cell">ID</TableHead>
+                <TableHead className="pr-4">
+                  <span className="sr-only">Actions</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {users.map((user) => (
+                <TableRow key={user._id}>
+                  <TableCell className="pl-4 font-medium">{user.name}</TableCell>
+                  <TableCell>
+                    <a
+                      href={`mailto:${user.email}`}
+                      className="text-foreground underline-offset-4 hover:underline"
+                    >
+                      {user.email}
+                    </a>
+                  </TableCell>
+                  <TableCell>
+                    {user.isAdmin ? (
+                      <Badge>Admin</Badge>
+                    ) : (
+                      <Badge variant="outline">Customer</Badge>
+                    )}
+                  </TableCell>
+                  <TableCell className="hidden font-mono text-xs text-muted-foreground xl:table-cell">
+                    {user._id}
+                  </TableCell>
+                  <TableCell className="pr-4">
+                    <div className="flex justify-end gap-1">
+                      <Button asChild variant="ghost" size="icon">
+                        <Link to={`/admin/users/${user._id}/edit`} aria-label={`Edit ${user.name}`}>
+                          <Pencil />
+                        </Link>
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        aria-label={`Delete ${user.name}`}
+                        onClick={() => deleteHandler(user._id, user.name)}
+                      >
+                        <Trash2 />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
       )}
     </>
   )

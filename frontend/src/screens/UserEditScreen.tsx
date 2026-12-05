@@ -1,9 +1,15 @@
 import React, { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Button, Form } from 'react-bootstrap'
+import { ArrowLeft } from 'lucide-react'
+
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
+import PageHeader from '../components/admin/PageHeader'
+import Field from '../components/Field'
 import { useAppDispatch, useAppSelector } from '../redux/hooks'
 import { getUserDetails, updateUser, userUpdateReset } from '../redux/slices/userSlices'
-import FormContainer from '../components/FormContainer'
 import Message from '../components/Message'
 import Loader from '../components/Loader'
 import { useRequiredParam } from '../utils/useRequiredParam'
@@ -48,52 +54,58 @@ const UserEditScreen = () => {
 
   return (
     <>
-      <Link to="/admin/users" className="btn btn-dark my-3">
-        Go back
-      </Link>
-      <FormContainer>
-        <h1>Edit user</h1>
-        {loadingUpdate && <Loader />}
-        {errorUpdate && <Message variant="danger">{errorUpdate}</Message>}
-        {loading ? (
-          <Loader />
-        ) : error ? (
-          <Message variant="danger">{error}</Message>
-        ) : (
-          <Form onSubmit={submitHandler}>
-            <Form.Group controlId="name">
-              <Form.Label>Name</Form.Label>
-              <Form.Control
-                type="text"
+      <Button asChild variant="ghost" size="sm" className="-ml-2 mb-4">
+        <Link to="/admin/users">
+          <ArrowLeft />
+          Back to users
+        </Link>
+      </Button>
+      <PageHeader title="Edit user" />
+      <Card className="max-w-xl">
+        <CardContent>
+          {loadingUpdate && <Loader />}
+          {errorUpdate && <Message variant="danger">{errorUpdate}</Message>}
+          {loading ? (
+            <Loader />
+          ) : error ? (
+            <Message variant="danger">{error}</Message>
+          ) : (
+            <form onSubmit={submitHandler} className="m-0 grid gap-4">
+              <Field
+                id="name"
+                label="Name"
                 placeholder="Enter name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-              ></Form.Control>
-            </Form.Group>
-            <Form.Group controlId="email">
-              <Form.Label>Email address</Form.Label>
-              <Form.Control
+              />
+              <Field
+                id="email"
+                label="Email address"
                 type="email"
                 placeholder="Enter email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-              ></Form.Control>
-            </Form.Group>
-            <Form.Group controlId="isAdmin">
-              <Form.Check
-                type="checkbox"
-                label="Is Admin"
-                checked={isAdmin}
-                onChange={(e) => setIsAdmin(e.target.checked)}
-              ></Form.Check>
-            </Form.Group>
-
-            <Button type="submit" variant="primary">
-              Update
-            </Button>
-          </Form>
-        )}
-      </FormContainer>
+              />
+              <div className="flex items-start gap-3 rounded-lg border p-4">
+                <Checkbox
+                  id="isAdmin"
+                  checked={isAdmin}
+                  onCheckedChange={(checked) => setIsAdmin(checked === true)}
+                />
+                <div className="grid gap-1.5">
+                  <Label htmlFor="isAdmin">Is admin</Label>
+                  <p className="m-0 text-sm text-muted-foreground">
+                    Admins can manage users, products and orders.
+                  </p>
+                </div>
+              </div>
+              <Button type="submit" className="mt-2 justify-self-start">
+                Update
+              </Button>
+            </form>
+          )}
+        </CardContent>
+      </Card>
     </>
   )
 }

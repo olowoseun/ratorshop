@@ -1,81 +1,84 @@
 import React, { useEffect } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { Button, Table, Row, Col } from 'react-bootstrap'
-import { LinkContainer } from 'react-router-bootstrap'
-import Message from '../components/Message'
-import Loader from '../components/Loader'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import PageHeader from '../components/admin/PageHeader'
+import Loader from '../components/Loader'
+import Message from '../components/Message'
+import Paginate from '../components/Paginate'
+import { useAppDispatch, useAppSelector } from '../redux/hooks'
 import {
   createProduct,
   deleteProduct,
   loadProducts,
   productCreateReset,
 } from '../redux/slices/productSlices'
-import Paginate from '../components/Paginate'
-import { useAppDispatch, useAppSelector } from '../redux/hooks'
 import { formatPrice } from '../utils/prices'
 
+// AdminLayout lets only admins in
 const ProductListScreen = () => {
   const navigate = useNavigate()
   const pageNumber = useParams().pageNumber || 1
 
   const dispatch = useAppDispatch()
 
-  const productList = useAppSelector((state) => state.productList)
-  const { loading, error, products = [], pages, page } = productList
-
-  const productDelete = useAppSelector((state) => state.productDelete)
-  const { loading: loadingDelete, error: errorDelete, success: successDelete } = productDelete
-
-  const productCreate = useAppSelector((state) => state.productCreate)
+  const { loading, error, products = [], pages, page } = useAppSelector(
+    (state) => state.productList
+  )
+  const {
+    loading: loadingDelete,
+    error: errorDelete,
+    success: successDelete,
+  } = useAppSelector((state) => state.productDelete)
   const {
     loading: loadingCreate,
     error: errorCreate,
     success: successCreate,
     product: createdProduct,
-  } = productCreate
-
-  const userSignin = useAppSelector((state) => state.userSignin)
-  const { userInfo } = userSignin
+  } = useAppSelector((state) => state.productCreate)
 
   useEffect(() => {
     dispatch(productCreateReset())
-    // Signed-out visitors used to crash here reading userInfo.isAdmin
-    if (!userInfo?.isAdmin) {
-      navigate('/signin')
-      return
-    }
     if (successCreate && createdProduct) {
       navigate(`/admin/products/${createdProduct._id}/edit`)
     } else {
       // Newest first, so a product just created is at the top of page 1
       void dispatch(loadProducts({ page: Number(pageNumber), sort: 'newest' }))
     }
-  }, [dispatch, navigate, userInfo, successDelete, successCreate, createdProduct, pageNumber])
+  }, [dispatch, navigate, successDelete, successCreate, createdProduct, pageNumber])
 
   const createProductHandler = () => {
     void dispatch(createProduct())
   }
 
-  const deleteHandler = (id: string) => {
-    if (window.confirm('Are you sure?')) void dispatch(deleteProduct(id))
+  const deleteHandler = (id: string, name: string) => {
+    if (window.confirm(`Delete ${name}? This can't be undone.`)) void dispatch(deleteProduct(id))
   }
 
   return (
     <>
-      <Row className="align-items-center">
-        <Col>
-          <h1>Products</h1>
-        </Col>
-        <Col className="text-right">
-          <Button className="my-3" onClick={createProductHandler}>
-            <i className="fas fa-plus"></i> Create product
+      <PageHeader
+        title="Products"
+        description="The catalogue, newest first."
+        action={
+          <Button onClick={createProductHandler} disabled={loadingCreate}>
+            <Plus />
+            Create product
           </Button>
-        </Col>
-      </Row>
-      {loadingDelete && <Loader />}
+        }
+      />
+      {(loadingDelete || loadingCreate) && <Loader />}
       {errorDelete && <Message variant="danger">{errorDelete}</Message>}
-      {loadingCreate && <Loader />}
       {errorCreate && <Message variant="danger">{errorCreate}</Message>}
       {loading ? (
         <Loader />
@@ -83,43 +86,67 @@ const ProductListScreen = () => {
         <Message variant="danger">{error}</Message>
       ) : (
         <>
-          <Table striped bordered hover responsive className="table-sm">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>NAME</th>
-                <th>PRICE</th>
-                <th>CATEGORY</th>
-                <th>BRAND</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {products.map((product) => (
-                <tr key={product._id}>
-                  <td>{product._id}</td>
-                  <td>{product.name}</td>
-                  <td>${formatPrice(product.price)}</td>
-                  <td>{product.category}</td>
-                  <td>{product.brand}</td>
-                  <td>
-                    <LinkContainer to={`/admin/products/${product._id}/edit`}>
-                      <Button variant="dark" className="btn-sm">
-                        <i className="fas fa-edit"></i>
-                      </Button>
-                    </LinkContainer>
-                    <Button
-                      variant="danger"
-                      className="btn-sm"
-                      onClick={() => deleteHandler(product._id)}
-                    >
-                      <i className="fas fa-trash"></i>
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
+          <Card className="py-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="pl-4">Product</TableHead>
+                  <TableHead className="text-right">Price</TableHead>
+                  <TableHead className="hidden md:table-cell">Category</TableHead>
+                  <TableHead className="hidden md:table-cell">Brand</TableHead>
+                  <TableHead className="hidden xl:table-cell">ID</TableHead>
+                  <TableHead className="pr-4">
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {products.map((product) => (
+                  <TableRow key={product._id}>
+                    <TableCell className="pl-4 whitespace-normal">
+                      <div className="flex min-w-40 items-center gap-3">
+                        <img
+                          src={product.image}
+                          alt=""
+                          className="size-10 shrink-0 rounded-md border bg-white object-cover"
+                        />
+                        <span className="font-medium">{product.name}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      ${formatPrice(product.price)}
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell">{product.category}</TableCell>
+                    <TableCell className="hidden md:table-cell">{product.brand}</TableCell>
+                    <TableCell className="hidden font-mono text-xs text-muted-foreground xl:table-cell">
+                      {product._id}
+                    </TableCell>
+                    <TableCell className="pr-4">
+                      <div className="flex justify-end gap-1">
+                        <Button asChild variant="ghost" size="icon">
+                          <Link
+                            to={`/admin/products/${product._id}/edit`}
+                            aria-label={`Edit ${product.name}`}
+                          >
+                            <Pencil />
+                          </Link>
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                          aria-label={`Delete ${product.name}`}
+                          onClick={() => deleteHandler(product._id, product.name)}
+                        >
+                          <Trash2 />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
           <Paginate pages={pages} page={page} isAdmin={true} />
         </>
       )}

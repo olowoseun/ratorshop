@@ -1,10 +1,17 @@
 import React, { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import axios from 'axios'
 import { Link, useNavigate } from 'react-router-dom'
-import { Button, Form } from 'react-bootstrap'
+import { ArrowLeft, ImageIcon } from 'lucide-react'
+
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import PageHeader from '../components/admin/PageHeader'
+import Field from '../components/Field'
 import { useAppDispatch, useAppSelector } from '../redux/hooks'
 import { getProductDetails, productUpdateReset, updateProduct } from '../redux/slices/productSlices'
-import FormContainer from '../components/FormContainer'
 import Message from '../components/Message'
 import Loader from '../components/Loader'
 import { useRequiredParam } from '../utils/useRequiredParam'
@@ -100,97 +107,127 @@ const ProductEditScreen = () => {
 
   return (
     <>
-      <Link to="/admin/products" className="btn btn-dark my-3">
-        Go back
-      </Link>
-      <FormContainer>
-        <h1>Edit product</h1>
-        {loadingUpdate && <Loader />}
-        {errorUpdate && <Message variant="danger">{errorUpdate}</Message>}
-        {loading ? (
-          <Loader />
-        ) : error ? (
-          <Message variant="danger">{error}</Message>
-        ) : (
-          <Form onSubmit={submitHandler}>
-            <Form.Group controlId="name">
-              <Form.Label>Name</Form.Label>
-              <Form.Control
-                type="text"
-                placeholder="Enter name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              ></Form.Control>
-            </Form.Group>
-            <Form.Group controlId="price">
-              <Form.Label>Price</Form.Label>
-              <Form.Control
-                type="number"
-                placeholder="Enter price"
-                value={price}
-                onChange={(e) => setPrice(Number(e.target.value))}
-              ></Form.Control>
-            </Form.Group>
-            <Form.Group controlId="image">
-              <Form.Label>Image</Form.Label>
-              <Form.Control
-                type="text"
-                placeholder="Enter image url"
-                value={image}
-                onChange={(e) => setImage(e.target.value)}
-              ></Form.Control>
-              <Form.File
-                id="image-file"
-                label="Choose file"
-                custom
-                onChange={(e: ChangeEvent<HTMLInputElement>) => void uploadFileHandler(e)}
-              ></Form.File>
-              {uploading && <Loader />}
-              {uploadError && <Message variant="danger">{uploadError}</Message>}
-            </Form.Group>
-            <Form.Group controlId="brand">
-              <Form.Label>Brand</Form.Label>
-              <Form.Control
-                type="text"
-                placeholder="Enter brand"
-                value={brand}
-                onChange={(e) => setBrand(e.target.value)}
-              ></Form.Control>
-            </Form.Group>
-            <Form.Group controlId="countInStock">
-              <Form.Label>Count in stock</Form.Label>
-              <Form.Control
-                type="number"
-                placeholder="Enter count in stock"
-                value={countInStock}
-                onChange={(e) => setCountInStock(Number(e.target.value))}
-              ></Form.Control>
-            </Form.Group>
-            <Form.Group controlId="category">
-              <Form.Label>Category</Form.Label>
-              <Form.Control
-                type="text"
-                placeholder="Enter category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-              ></Form.Control>
-            </Form.Group>
-            <Form.Group controlId="description">
-              <Form.Label>Description</Form.Label>
-              <Form.Control
-                type="text"
-                placeholder="Enter description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              ></Form.Control>
-            </Form.Group>
+      <Button asChild variant="ghost" size="sm" className="-ml-2 mb-4">
+        <Link to="/admin/products">
+          <ArrowLeft />
+          Back to products
+        </Link>
+      </Button>
+      <PageHeader title="Edit product" />
+      {loadingUpdate && <Loader />}
+      {errorUpdate && <Message variant="danger">{errorUpdate}</Message>}
+      {loading ? (
+        <Loader />
+      ) : error ? (
+        <Message variant="danger">{error}</Message>
+      ) : (
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,42rem)_20rem]">
+          <Card>
+            <CardContent>
+              <form onSubmit={submitHandler} className="m-0 grid gap-4">
+                <Field
+                  id="name"
+                  label="Name"
+                  placeholder="Enter name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field
+                    id="price"
+                    label="Price"
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    placeholder="Enter price"
+                    value={price}
+                    onChange={(e) => setPrice(Number(e.target.value))}
+                  />
+                  <Field
+                    id="countInStock"
+                    label="Count in stock"
+                    type="number"
+                    min={0}
+                    placeholder="Enter count in stock"
+                    value={countInStock}
+                    onChange={(e) => setCountInStock(Number(e.target.value))}
+                  />
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field
+                    id="brand"
+                    label="Brand"
+                    placeholder="Enter brand"
+                    value={brand}
+                    onChange={(e) => setBrand(e.target.value)}
+                  />
+                  <Field
+                    id="category"
+                    label="Category"
+                    placeholder="Enter category"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="description">Description</Label>
+                  <Textarea
+                    id="description"
+                    rows={4}
+                    placeholder="Enter description"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                  />
+                </div>
+                <Field
+                  id="image"
+                  label="Image URL"
+                  placeholder="Enter image url"
+                  value={image}
+                  onChange={(e) => setImage(e.target.value)}
+                />
+                <div className="grid gap-2">
+                  <Label htmlFor="image-file">Or upload an image (JPG or PNG)</Label>
+                  <Input
+                    id="image-file"
+                    type="file"
+                    accept="image/jpeg,image/png"
+                    className="cursor-pointer py-1.5 file:mr-3 file:cursor-pointer file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground"
+                    onChange={(e) => void uploadFileHandler(e)}
+                  />
+                  {uploading && <Loader />}
+                  {uploadError && <Message variant="danger">{uploadError}</Message>}
+                </div>
+                <Button type="submit" className="mt-2 justify-self-start">
+                  Update
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
 
-            <Button type="submit" variant="primary">
-              Update
-            </Button>
-          </Form>
-        )}
-      </FormContainer>
+          <Card className="gap-4 lg:sticky lg:top-20">
+            <CardHeader>
+              <CardTitle>
+                <h2 className="m-0 p-0 text-base font-semibold">Image preview</h2>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {image ? (
+                <img
+                  src={image}
+                  alt={name ? `Preview of ${name}` : 'Product image preview'}
+                  className="aspect-[4/3] w-full rounded-lg border bg-white object-cover"
+                />
+              ) : (
+                <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground">
+                  <ImageIcon className="size-6" aria-hidden="true" />
+                  No image yet
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </>
   )
 }

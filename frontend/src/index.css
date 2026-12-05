@@ -15,17 +15,11 @@
 @import "tailwindcss/utilities.css" layer(utilities) important source(none);
 @import "tw-animate-css";
 
-/* Tailwind scans all of src except the screens still built with Bootstrap; remove each line
-   as its screen moves over */
+/* Tailwind scans all of src (every screen now uses it) */
 @source "./";
 @source not "./bootstrap.min.css";
 /* Seen in shadcn code (@container/...); Tailwind's .container would resize Bootstrap's */
 @source not inline("container");
-@source not "./screens/UserListScreen.tsx";
-@source not "./screens/UserEditScreen.tsx";
-@source not "./screens/ProductListScreen.tsx";
-@source not "./screens/ProductEditScreen.tsx";
-@source not "./screens/OrderListScreen.tsx";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -168,19 +162,4 @@ h5,
 h6 {
   text-transform: none;
   letter-spacing: normal;
-}
-
-/* Heading spacing for the admin screens, which are still built with Bootstrap */
-h3 {
-  padding: 1rem 0;
-}
-
-h1 {
-  font-size: 1.8rem;
-  padding: 1rem 0;
-}
-
-h2 {
-  font-size: 1.4rem;
-  padding: 0.5rem 0;
 }

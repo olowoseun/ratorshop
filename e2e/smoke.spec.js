@@ -57,10 +57,7 @@ test('admin can edit a product', async ({ page }) => {
   // is on page 2 of 12
   await page.goto('/admin/products/2')
   const row = page.getByRole('row', { name: /iPhone 11 Pro 256GB Memory/ })
-  await row
-    .locator('a, button')
-    .filter({ has: page.locator('.fa-edit') })
-    .click()
+  await row.getByRole('link', { name: /^Edit / }).click()
 
   await expect(page.getByRole('heading', { name: 'Edit product' })).toBeVisible()
   await expect(page.getByLabel('Name')).toHaveValue('iPhone 11 Pro 256GB Memory')
@@ -70,7 +67,8 @@ test('admin can edit a product', async ({ page }) => {
   await expect(page).toHaveURL(/\/admin\/products$/)
   // Saving goes back to page 1; editing doesn't change the order (newest created first)
   await page.goto('/admin/products/2')
-  await expect(page.getByRole('cell', { name: 'iPhone 11 Pro (edited)' })).toBeVisible()
+  // exact: the actions cell's name includes "Edit iPhone 11 Pro (edited)"
+  await expect(page.getByRole('cell', { name: 'iPhone 11 Pro (edited)', exact: true })).toBeVisible()
 })
 
 test('admin can open a user from the user list', async ({ page }) => {
@@ -84,10 +82,7 @@ test('admin can open a user from the user list', async ({ page }) => {
 
   await page.goto('/admin/users')
   const row = page.getByRole('row', { name: /user1@example\.com/ })
-  await row
-    .locator('a, button')
-    .filter({ has: page.locator('.fa-edit') })
-    .click()
+  await row.getByRole('link', { name: /^Edit / }).click()
 
   await expect(page).toHaveURL(/\/admin\/users\/[a-f0-9]{24}\/edit$/)
   await expect(page.getByRole('heading', { name: 'Edit user' })).toBeVisible()

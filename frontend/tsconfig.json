@@ -18,7 +18,8 @@
 
     // Request and response shapes shared with the API (backend/types/api.ts)
     "paths": {
-      "@api": ["../backend/types/api.ts"]
+      "@api": ["../backend/types/api.ts"],
+      "@/*": ["./src/*"]
     }
   },
   "include": ["src"]

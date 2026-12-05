@@ -1,6 +1,9 @@
 import React, { useEffect, useState, type FormEvent } from 'react'
-import { Button, Form } from 'react-bootstrap'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { Search } from 'lucide-react'
+
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 
 import { parseFilters, toSearchParams } from '../utils/productFilters'
 
@@ -30,20 +33,23 @@ const SearchBox = () => {
   }
 
   return (
-    <Form onSubmit={submitHandler} inline role="search">
-      <Form.Control
-        type="text"
-        name="q"
-        value={keyword}
-        placeholder="Search products..."
-        aria-label="Search products"
-        onChange={(e) => setKeyword(e.target.value)}
-        className="mr-sm-2 ml-sm-5"
-      />
-      <Button type="submit" variant="outline-success" className="p-2">
+    <form onSubmit={submitHandler} role="search" className="m-0 flex w-full items-center gap-2">
+      <div className="relative flex-1">
+        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          type="search"
+          name="q"
+          value={keyword}
+          placeholder="Search products..."
+          aria-label="Search products"
+          onChange={(e) => setKeyword(e.target.value)}
+          className="pl-9"
+        />
+      </div>
+      <Button type="submit" variant="secondary">
         Search
       </Button>
-    </Form>
+    </form>
   )
 }
 

@@ -42,7 +42,7 @@ test('shopper can browse, add to cart and place an order', async ({ page }) => {
 test('admin can edit a product', async ({ page }) => {
   await page.goto('/signin')
   await signIn(page, 'admin@example.com')
-  await expect(page.getByRole('button', { name: 'admin', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Admin', exact: true })).toBeVisible()
 
   // The admin list is newest first, 10 per page: the iPhone, one of the first sample products,
   // is on page 2 of 12
@@ -71,7 +71,7 @@ test('admin can open a user from the user list', async ({ page }) => {
 
   await page.goto('/signin')
   await signIn(page, 'admin@example.com')
-  await expect(page.getByRole('button', { name: 'admin', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Admin', exact: true })).toBeVisible()
 
   await page.goto('/admin/users')
   const row = page.getByRole('row', { name: /user1@example\.com/ })

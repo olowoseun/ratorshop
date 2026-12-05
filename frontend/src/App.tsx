@@ -1,8 +1,7 @@
 import React from 'react'
 import { BrowserRouter as Router, Navigate, Route, Routes, useParams } from 'react-router-dom'
-import { Container } from 'react-bootstrap'
-import Header from './components/Header'
-import Footer from './components/Footer'
+import ShopLayout from './components/layout/ShopLayout'
+import AdminLayout from './components/layout/AdminLayout'
 import HomeScreen from './screens/HomeScreen'
 import ProductScreen from './screens/ProductScreen'
 import CartScreen from './screens/CartScreen'
@@ -30,33 +29,33 @@ const LegacySearchRedirect = () => {
 const App = () => {
   return (
     <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <Header />
-      <main>
-        <Container className="py-3">
-          <Routes>
-            <Route path="/orders/:id" element={<OrderScreen />} />
-            <Route path="/placeorder" element={<PlaceOrderScreen />} />
-            <Route path="/payment" element={<PaymentScreen />} />
-            <Route path="/shipping" element={<ShippingScreen />} />
-            <Route path="/signin" element={<SigninScreen />} />
-            <Route path="/signup" element={<SignupScreen />} />
-            <Route path="/profile" element={<ProfileScreen />} />
-            <Route path="/products/:id" element={<ProductScreen />} />
-            <Route path="/cart/:id?" element={<CartScreen />} />
-            <Route path="/admin/users/:id/edit" element={<UserEditScreen />} />
-            <Route path="/admin/users" element={<UserListScreen />} />
-            <Route path="/admin/products/:id/edit" element={<ProductEditScreen />} />
-            <Route path="/admin/products" element={<ProductListScreen />} />
-            <Route path="/admin/products/:pageNumber" element={<ProductListScreen />} />
-            <Route path="/admin/orders" element={<OrderListScreen />} />
-            <Route path="/search/:keyword" element={<LegacySearchRedirect />} />
-            <Route path="/page/:pageNumber" element={<LegacySearchRedirect />} />
-            <Route path="/search/:keyword/page/:pageNumber" element={<LegacySearchRedirect />} />
-            <Route path="/" element={<HomeScreen />} />
-          </Routes>
-        </Container>
-      </main>
-      <Footer />
+      <Routes>
+        <Route element={<ShopLayout />}>
+          <Route path="/orders/:id" element={<OrderScreen />} />
+          <Route path="/placeorder" element={<PlaceOrderScreen />} />
+          <Route path="/payment" element={<PaymentScreen />} />
+          <Route path="/shipping" element={<ShippingScreen />} />
+          <Route path="/signin" element={<SigninScreen />} />
+          <Route path="/signup" element={<SignupScreen />} />
+          <Route path="/profile" element={<ProfileScreen />} />
+          <Route path="/products/:id" element={<ProductScreen />} />
+          <Route path="/cart/:id?" element={<CartScreen />} />
+          <Route path="/search/:keyword" element={<LegacySearchRedirect />} />
+          <Route path="/page/:pageNumber" element={<LegacySearchRedirect />} />
+          <Route path="/search/:keyword/page/:pageNumber" element={<LegacySearchRedirect />} />
+          <Route path="/" element={<HomeScreen />} />
+        </Route>
+        {/* AdminLayout lets only admins in */}
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Navigate replace to="users" />} />
+          <Route path="users" element={<UserListScreen />} />
+          <Route path="users/:id/edit" element={<UserEditScreen />} />
+          <Route path="products" element={<ProductListScreen />} />
+          <Route path="products/:pageNumber" element={<ProductListScreen />} />
+          <Route path="products/:id/edit" element={<ProductEditScreen />} />
+          <Route path="orders" element={<OrderListScreen />} />
+        </Route>
+      </Routes>
     </Router>
   )
 }

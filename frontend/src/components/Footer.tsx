@@ -1,16 +1,13 @@
 import React from 'react'
-import { Container, Row, Col } from 'react-bootstrap'
 
 const currentYear = new Date().getFullYear()
 
 const Footer = () => {
   return (
-    <footer>
-      <Container>
-        <Row>
-          <Col className="text-center py-3">Copyright &copy; {currentYear} Rator Shop</Col>
-        </Row>
-      </Container>
+    <footer className="w-full border-t">
+      <div className="px-4 py-6 text-center text-sm text-muted-foreground sm:px-6 lg:px-8">
+        Copyright &copy; {currentYear} Rator Shop
+      </div>
     </footer>
   )
 }

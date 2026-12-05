@@ -94,3 +94,27 @@ test('admin can open a user from the user list', async ({ page }) => {
   await expect(page.getByLabel('Email address')).toHaveValue('user1@example.com')
   expect(errors).toEqual([])
 })
+
+test('signing out empties the cart, also after a reload', async ({ page }) => {
+  await page.goto('/signin')
+  await signIn(page, 'user1@example.com')
+  await expect(page.getByRole('button', { name: 'Demo User One' })).toBeVisible()
+
+  await page.goto('/')
+  await page.getByTestId('product-name').filter({ hasText: 'Airpods Wireless Bluetooth Headphones' }).click()
+  await page.getByRole('button', { name: 'Add to Cart' }).click()
+  const cartLink = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /^Cart/ })
+  await expect(cartLink).toHaveAccessibleName(/1 item/)
+  // Leave /cart/:id, which adds its product to the cart each time it loads
+  await page.goto('/')
+  await expect(cartLink).toHaveAccessibleName(/1 item/)
+
+  await page.getByRole('button', { name: 'Demo User One' }).click()
+  await page.getByRole('menuitem', { name: 'Sign out' }).click()
+  await expect(cartLink).toHaveAccessibleName('Cart')
+
+  // The saved cart went too, so the next person on this browser doesn't get it back
+  await page.reload()
+  await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
+  await expect(cartLink).toHaveAccessibleName('Cart')
+})

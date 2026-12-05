@@ -44,7 +44,11 @@ export const signup = apiThunk<UserInfo, { name: string; email: string; password
 )
 
 export const signout = (): AppThunk => (dispatch) => {
-  localStorage.removeItem('userInfo')
+  // Everything saved between visits (see persistence.ts) belongs to this user. The cart resets
+  // on signedOut, so its saved copy goes too, or a reload would bring it back for the next user.
+  for (const key of ['userInfo', 'cartItems', 'shippingAddress', 'paymentMethod']) {
+    localStorage.removeItem(key)
+  }
   dispatch(signedOut())
 }
 

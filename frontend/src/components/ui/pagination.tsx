@@ -22,8 +22,7 @@ function PaginationContent({ className, ...props }: React.ComponentProps<'ul'>) 
   return (
     <ul
       data-slot="pagination-content"
-      // m-0 p-0 list-none: Tailwind's preflight is off while Bootstrap is loaded
-      className={cn('m-0 flex list-none flex-row flex-wrap items-center gap-1 p-0', className)}
+      className={cn('flex flex-row flex-wrap items-center gap-1', className)}
       {...props}
     />
   )

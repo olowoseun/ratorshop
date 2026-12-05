@@ -1,25 +1,7 @@
-/* While Bootstrap and Tailwind are both loaded (until the last phase of the move to Tailwind):
-   - Bootstrap sits in its own layer. Tailwind's preflight is left out so it does not fight
-     Bootstrap's reboot.
-   - Bootstrap's helper classes (p-4, bg-primary, border, rounded...) are !important and share
-     Tailwind's names with other values. Tailwind's utilities are therefore !important too, in a
-     layer before Bootstrap's: among !important rules the earlier layer wins.
-   - Tailwind only scans the files that have moved over (the @source list below), so it does
-     not generate its own p-3, text-muted or container for the Bootstrap screens.
-   When Bootstrap goes, use a plain @import "tailwindcss"; and drop all of this. */
-@layer theme, base, utilities, bootstrap, components;
-/* Bootswatch's font, moved here quoted: Tailwind cannot parse the unquoted URL with a ";" in it */
-@import url("https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600&display=swap");
-@import "./bootstrap.min.css" layer(bootstrap);
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities) important source(none);
+/* Nunito Sans, the shop's font (set as --font-sans below). Must come before the Tailwind import. */
+@import url("https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap");
+@import "tailwindcss";
 @import "tw-animate-css";
-
-/* Tailwind scans all of src (every screen now uses it) */
-@source "./";
-@source not "./bootstrap.min.css";
-/* Seen in shadcn code (@container/...); Tailwind's .container would resize Bootstrap's */
-@source not inline("container");
 
 @custom-variant dark (&:is(.dark *));
 
@@ -93,6 +75,10 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+@theme {
+  --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -131,7 +117,6 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* Sits below the bootstrap layer, so Bootstrap's body styles still win until Phase 5 */
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -139,27 +124,4 @@
   body {
     @apply bg-background text-foreground;
   }
-  /* The part of Tailwind's preflight that shadcn's buttons rely on. Bootstrap's .btn rules sit
-     in a higher layer, so they still win on buttons that have not moved over yet. */
-  button {
-    border: 0 solid;
-    background-color: transparent;
-    color: inherit;
-  }
-}
-
-/* Bootswatch's theme spaces out body text and makes headings uppercase. These rules sit
-   outside any layer, so they win over the bootstrap layer. They go with Bootstrap. */
-body {
-  letter-spacing: normal;
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  text-transform: none;
-  letter-spacing: normal;
 }

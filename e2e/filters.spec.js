@@ -82,7 +82,7 @@ test('shopper filters by price, rating and stock, and sorts', async ({ page }) =
     'The Pragmatic Weekend Coder',
   ])
 
-  // Bootstrap draws the switch over a hidden checkbox, so click its label like a shopper would
+  // Click the label like a shopper would
   await sidebar(page).getByText('In stock only').click()
   await expect(filter(page, 'In stock only')).toBeChecked()
   await expect(productNames(page)).toHaveText([

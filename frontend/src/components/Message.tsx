@@ -3,7 +3,7 @@ import { CircleAlert, CircleCheck, Info, TriangleAlert, type LucideIcon } from '
 
 import { Alert, AlertDescription } from '@/components/ui/alert'
 
-/** The variant names the screens use (from Bootstrap) */
+/** The kinds of message the screens show */
 type MessageVariant = 'info' | 'success' | 'warning' | 'danger'
 
 const styles: Record<

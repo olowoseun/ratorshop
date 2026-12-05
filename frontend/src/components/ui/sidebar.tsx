@@ -351,8 +351,7 @@ function SidebarMenu({ className, ...props }: React.ComponentProps<'ul'>) {
     <ul
       data-slot="sidebar-menu"
       data-sidebar="menu"
-      // m-0 p-0 list-none: Tailwind's preflight is off while Bootstrap is loaded
-      className={cn('m-0 flex w-full min-w-0 list-none flex-col gap-1 p-0', className)}
+      className={cn('flex w-full min-w-0 flex-col gap-1', className)}
       {...props}
     />
   )

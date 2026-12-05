@@ -53,7 +53,6 @@ interface CheckListProps {
 /** A titled group of filter options */
 const Group = ({ legend, children }: { legend: string; children: React.ReactNode }) => (
   <fieldset className="m-0 min-w-0 border-0 p-0">
-    {/* Bootstrap's reboot makes legends large and full width */}
     <legend className="mb-3 w-auto p-0 text-sm font-semibold">{legend}</legend>
     {children}
   </fieldset>

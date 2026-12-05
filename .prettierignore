@@ -6,4 +6,3 @@ package-lock.json
 coverage
 backend/dist
 # Third-party, minified
-**/*bootstrap.min.css

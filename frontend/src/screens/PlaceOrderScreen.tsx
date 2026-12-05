@@ -7,6 +7,7 @@ import CheckoutSteps from '../components/CheckoutSteps'
 import Message from '../components/Message'
 import { Detail, OrderItemList, OrderSection, OrderSummary } from '../components/OrderDetails'
 import { useAppDispatch, useAppSelector } from '../redux/hooks'
+import { clearCart } from '../redux/slices/cartSlice'
 import { createOrder, createOrderReset } from '../redux/slices/orderSlices'
 import { isCompleteAddress } from '../utils/address'
 import { computeOrderPrices } from '../utils/prices'
@@ -28,6 +29,8 @@ const PlaceOrderScreen = () => {
 
   useEffect(() => {
     if (success && order) {
+      // The items are ordered now, so they leave the cart
+      dispatch(clearCart())
       navigate(`/orders/${order._id}`)
       dispatch(createOrderReset())
     }

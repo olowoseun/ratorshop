@@ -33,11 +33,19 @@ test('shopper can browse, add to cart and place an order', async ({ page }) => {
 
   // 89.99 items + 50.00 shipping + 4.50 tax
   await expect(page.getByText('$144.49')).toBeVisible()
+  const cartLink = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /^Cart/ })
+  await expect(cartLink).toHaveAccessibleName(/1 item/)
   await page.getByRole('button', { name: 'Place order' }).click()
 
   await expect(page).toHaveURL(/\/orders\/[a-f0-9]{24}$/)
   await expect(page.getByRole('heading', { name: /^Order [a-f0-9]{24}$/ })).toBeVisible()
   await expect(page.getByText('Not paid')).toBeVisible()
+
+  // The ordered items leave the cart, also after a reload (the saved cart is cleared too)
+  await expect(cartLink).toHaveAccessibleName('Cart')
+  await page.reload()
+  await expect(page.getByText('Not paid')).toBeVisible()
+  await expect(cartLink).toHaveAccessibleName('Cart')
 })
 
 test('admin can edit a product', async ({ page }) => {

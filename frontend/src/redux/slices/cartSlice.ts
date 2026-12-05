@@ -35,14 +35,23 @@ const cartSlice = createSlice({
     paymentMethodSaved(state, action: PayloadAction<string>) {
       state.paymentMethod = action.payload
     },
+    // The address and payment method are kept for the next checkout
+    cartCleared(state) {
+      state.cartItems = []
+    },
   },
   extraReducers: (builder) => {
     builder.addCase(signedOut, () => initialState)
   },
 })
 
-export const { cartItemAdded, cartItemRemoved, shippingAddressSaved, paymentMethodSaved } =
-  cartSlice.actions
+export const {
+  cartItemAdded,
+  cartItemRemoved,
+  shippingAddressSaved,
+  paymentMethodSaved,
+  cartCleared,
+} = cartSlice.actions
 
 export default cartSlice.reducer
 
@@ -78,6 +87,12 @@ export const removeFromCart =
     dispatch(cartItemRemoved(id))
     localStorage.setItem('cartItems', JSON.stringify(getState().cart.cartItems))
   }
+
+/** Empties the cart once its items have been ordered */
+export const clearCart = (): AppThunk => (dispatch) => {
+  dispatch(cartCleared())
+  localStorage.removeItem('cartItems')
+}
 
 export const saveShippingAddress =
   (data: ShippingAddressDTO): AppThunk =>
